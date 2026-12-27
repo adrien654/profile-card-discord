@@ -256,6 +256,8 @@ input[type="color"].any.on::-webkit-color-swatch { opacity: 1; border-radius: 50
 .dc-badges img { display: block; width: 26px; height: 26px; }
 .dc-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 6px; background: var(--surface-3); font-size: 13px; font-weight: 600; }
 .dc-tag img { width: 15px; height: 15px; }
+.steps { margin: 8px 0 0; padding-inline-start: 20px; }
+.steps li + li { margin-top: 4px; }
 
 /* media */
 .mpick { display: flex; align-items: center; gap: 12px; }

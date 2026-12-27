@@ -614,36 +614,53 @@ P.discord = () => {
       <div><button class="btn btn-sm${S.discordLogin ? '' : ' btn-primary'}" type="submit">Link the account</button></div></form>
       ${S.discordLogin ? '' : '<p class="hint">To sign in with one click, see “Discord” in the README.</p>'}</div>`;
   }
-  const live = S.dc?.id === d.id ? S.dc.data : null;
   const level = ([k, l]) => `<div class="field"><span>${l}</span><div class="ctl"><select class="select" data-bind="discord.levels.${k}" data-num><option value="0">None</option>${DISCORD_STEPS[k].map((v, i) => `<option value="${i + 1}" ${d.levels[k] === i + 1 ? 'selected' : ''}>${esc(stepText(k, i + 1))}</option>`).join('')}</select></div></div>`;
   return `<h1>Discord</h1><div class="group"><h2>Linked account</h2>
     <div class="dc-row"><div translate="no"><strong>${esc(d.name || d.id)}</strong>${d.tag.text ? ` <span class="dc-tag">${tagImg(d.tag)}${esc(d.tag.text)}</span>` : ''}</div>
       ${S.discordLogin ? `<button type="button" class="btn btn-sm" data-act="dc-login">${svg(UI.replay)}Refresh</button>` : ''}<button type="button" class="btn btn-sm btn-danger" data-act="dc-clear">${svg(UI.trash)}Unlink</button></div></div>
   <div class="group"><h2>On the card</h2>
     ${toggle(`card.items.${at('discord')}.on`, 'Discord badges')}${toggle('discord.tagOn', 'Server tag')}${toggle('discord.status', 'Online or offline')}${toggle(`card.items.${at('activity')}.on`, 'Current activity')}
-    ${live?.off ? `<div class="notice warn">To keep the status, activity and your public badges up to date by themselves, join the Discord server of Lanyard, a free service that reads them for you. Anyone who knows your user ID can then see them too.<div class="row" style="margin-top:10px"><a class="btn btn-sm" href="${LANYARD}" target="_blank" rel="noopener noreferrer">Join Lanyard</a><button type="button" class="btn btn-sm btn-quiet" data-act="dc-check">Check again</button></div></div>` : live && at('activity') >= 0 && items[at('activity')].on ? dcNow(live.activities || []) : ''}</div>
+    <div data-dc-now>${dcNow()}</div></div>
   <div class="group"><h2>Badges</h2><div data-dc-badges>${dcBadges()}</div>
     <p class="hint">Discord gives these levels to no other site: choose the ones on your Discord profile.</p>
     ${DC_LEVELS.map(level).join('')}
     ${toggle('discord.showAge', 'Account age')}${toggle('discord.quest', 'Completed a Quest')}${toggle('discord.orbs', 'Orbs')}${toggle('discord.known', 'Original username (name#0000)')}</div>`;
 };
 const dcBadges = () => { const list = discordBadges(S.profile.discord); return list.length ? `<ul class="dc-badges">${list.map((b) => `<li translate="no" title="${esc(b.name)}"><img src="${b.src}" alt="${esc(b.name)}"></li>`).join('')}</ul>` : '<p class="empty">No badge yet.</p>'; };
-// What Discord shares right now, so that a missing game is not a mystery.
-const dcNow = (list) => (list.length
-  ? `<div class="notice"><span>Right now:</span> <strong translate="no">${list.map((a) => esc(a.name)).join(', ')}</strong></div>`
-  : `<div class="notice">Discord is not sharing any activity right now. If you are in a game, allow activity sharing in Discord: Settings › Activity Privacy, then right-click the Lanyard server › Privacy Settings.<div class="row" style="margin-top:10px"><button type="button" class="btn btn-sm" data-act="dc-check">Check again</button></div></div>`);
-const tagImg = (t) => (t.badge ? `<img src="https://cdn.discordapp.com/guild-tag-badges/${esc(t.guild)}/${esc(t.badge)}.png?size=32" alt="">` : '');
-// Reads the live status of the linked account, which also brings its current name, public badges and tag.
-async function readDiscord(force) {
-  const { id } = S.profile.discord;
-  if (!id || (!force && S.dc?.id === id && Date.now() - S.dc.at < 20000)) return;
-  let data; try { data = await api('/api/discord/account/' + id); } catch { return; }
-  if (S.profile.discord.id !== id) return;
-  const same = JSON.stringify(S.dc?.data) === JSON.stringify(data); S.dc = { id, data, at: Date.now() };
-  const d = S.profile.discord;
-  if (!data.off) { const next = { name: data.name || d.name, flags: data.flags, tag: data.tag }; if (JSON.stringify(next) !== JSON.stringify({ name: d.name, flags: d.flags, tag: d.tag })) { Object.assign(d, next); changed(); } }
-  if (S.panel === 'discord' && (!same || force)) renderPanel();
+// Under the switches: what is left to do for the activity to show, then what Discord shares right now.
+const dcSeen = (v) => { try { if (v) localStorage.setItem('dcSeen', '1'); return !!localStorage.getItem('dcSeen'); } catch { return false; } };
+function dcNow() {
+  const live = S.dc?.id === S.profile.discord.id ? S.dc.data : null; const on = S.profile.card.items.some((i) => i.k === 'activity' && i.on);
+  if (!live) return '';
+  if (live.off) {
+    return `<div class="notice">To keep the status, activity and your public badges up to date by themselves, join the Discord server of Lanyard, a free service that reads them for you. Anyone who knows your user ID can then see them too.<div class="row" style="margin-top:10px"><a class="btn btn-sm" href="${LANYARD}" target="_blank" rel="noopener noreferrer">Join Lanyard</a></div></div>`;
+  }
+  if (!on) return '';
+  const list = live.activities || [];
+  if (list.length) { dcSeen(true); return `<div class="notice"><span>Right now:</span> <strong translate="no">${list.map((a) => esc(a.name)).join(', ')}</strong></div>`; }
+  if (dcSeen()) return '<p class="hint">No activity right now.</p>';
+  return `<div class="notice"><strong>To show your game or music, allow sharing in Discord:</strong><ol class="steps"><li>Settings › Activity Privacy</li><li>Right-click the Lanyard server › Privacy Settings</li></ol></div>`;
 }
+const tagImg = (t) => (t.badge ? `<img src="https://cdn.discordapp.com/guild-tag-badges/${esc(t.guild)}/${esc(t.badge)}.png?size=32" alt="">` : '');
+// Reads the live status of the linked account, which also brings its current name, public badges and tag. Read again
+// every 20 seconds while the page is open: only the lines under the switches are then drawn again.
+async function readDiscord() {
+  const { id } = S.profile.discord;
+  if (!id || (S.dc?.id === id && Date.now() - S.dc.at < 19000)) return;
+  let data; try { data = await api('/api/discord/account/' + id); } catch { return; }
+  const d = S.profile.discord;
+  if (d.id !== id) return;
+  let redraw = S.dc?.id !== id;
+  S.dc = { id, data, at: Date.now() };
+  if (!data.off) {
+    const next = { name: data.name || d.name, flags: data.flags, tag: data.tag };
+    if (JSON.stringify(next) !== JSON.stringify({ name: d.name, flags: d.flags, tag: d.tag })) { Object.assign(d, next); changed(); redraw = true; }
+  }
+  if (S.panel !== 'discord') return;
+  if (redraw) renderPanel(); else { const el = $('panel').querySelector('[data-dc-now]'); const html = dcNow(); if (el && el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } }
+}
+setInterval(() => { if (S.panel === 'discord' && S.profile && !document.hidden) readDiscord(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (S.panel === 'discord' && S.profile && !document.hidden) readDiscord(); });
 document.addEventListener('submit', async (e) => {
   const f = e.target.closest('[data-dc-link]');
   if (!f) return;
@@ -1248,7 +1265,6 @@ panel.addEventListener('click', async (e) => {
     case 'dc-login':
       clearTimeout(saveTimer); if ($('save-state').dataset.s !== 'ok') await save(); // nothing typed is lost by leaving the page
       location.href = '/api/discord/login'; return;
-    case 'dc-check': b.disabled = true; await readDiscord(true); b.disabled = false; if (S.dc?.data.off) toast('Lanyard does not see this account yet. Wait a minute after joining its server.', true); return;
     case 'dc-clear': Object.assign(p.discord, { id: '', name: '', flags: 0, nitro: 0, tag: { text: '', guild: '', badge: '' } }); S.dc = null; changed({ rerender: true }); return;
     case 'gh-clear': p.github.user = ''; p.github.hidden = []; changed({ rerender: true }); return;
     case 'gh-hide': {
