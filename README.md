@@ -89,12 +89,14 @@ A card started this way is only visible on your computer. To share it, put it on
 - **Animations**: entrance, movement, name and bio effects, welcome screen, browser tab
 - **Effects**: moving border, reflections, ambience, particles (including any emoji), click and cursor effects
 - **Background**: gradients, image, video, patterns
-- **Music**: your own tracks with synced lyrics, or a Spotify playlist with covers
+- **Music**: your own tracks with synced lyrics, or a Spotify playlist, shown as a list, a spinning record or the album cover
+- **Discord**: your real badges, server tag, online status and current activity
 - **GitHub**: link an account to show its public projects and its activity chart
+- **Order**: drag the parts of the card to arrange them as you like
 - **Long page**: about, gallery, skills, projects, FAQ, contact, polls, quizzes
 - **Tools**: 24 templates, automatic backups, undo/redo, live preview, search, custom CSS, JSON export and import
 
-<img src="docs/github.jpg" width="420" alt="Discord profile card with a GitHub activity chart and four projects">
+<img src="docs/github.jpg" width="420" alt="Discord profile card with a GitHub activity chart and four projects"> <img src="docs/discord.jpg" width="420" alt="Profile card with Discord badges, server tag, current activity and a spinning record">
 
 Visitors who ask for less motion get a still card, and slow devices automatically get a lighter one.
 
@@ -141,11 +143,30 @@ Cloudflare asks for a payment method on file. Turn it on in the Cloudflare dashb
 Turn on Email Routing for your domain in Cloudflare, uncomment the `send_email` and `MAIL_FROM` lines in `wrangler.toml`,
 then run `npx wrangler secret put CONFIRM_EMAILS` with your verified address, and deploy.
 
+### Optional: Discord
+
+In **Discord**, paste your user ID to show your badges, or turn on the **Sign in with Discord** button:
+
+1. Create an application in the [Discord developer portal](https://discord.com/developers/applications).
+2. In **OAuth2**, add the redirect `https://your-address/api/discord/callback`, with the address of your card.
+3. Add its client ID and client secret to your site, here or in the Cloudflare dashboard (your Worker › Settings › Variables and Secrets):
+
+```sh
+npx wrangler secret put DISCORD_CLIENT_ID
+npx wrangler secret put DISCORD_CLIENT_SECRET
+```
+
+Discord then sends your name, public badges, Nitro and server tag. The access is given back at once: no token is kept. Discord does
+not share the level of Nitro, boosts, game time, games played, streaming or gifts with other sites, so you choose those in the dashboard.
+
+The online status and the activity come from [Lanyard](https://github.com/Phineas/lanyard), a free service that sees the people who
+join its [Discord server](https://discord.gg/UrXF2cfJ7F). Once you have joined, anyone who knows your user ID can read them there too.
+
 ### Optional: Spotify
 
 Paste a playlist, album or track link in **Music**. The list with covers works without a key: titles come from the preview
 tags of Spotify's public pages, 30 tracks at most. With an app from the
-[Spotify dashboard](https://developer.spotify.com/dashboard), add its keys to read up to 50 tracks through the official API,
+[Spotify dashboard](https://developer.spotify.com/dashboard), add its keys to read the whole playlist through the official API,
 when Spotify allows it:
 
 ```sh
@@ -153,7 +174,7 @@ npx wrangler secret put SPOTIFY_CLIENT_ID
 npx wrangler secret put SPOTIFY_CLIENT_SECRET
 ```
 
-If neither works, the card shows Spotify's official player.
+If neither works, the card shows Spotify's official player. You can also choose that player yourself: it always has every track.
 
 ### Optional: GitHub
 
@@ -171,6 +192,7 @@ npx wrangler secret put GITHUB_TOKEN
 |---|---|
 | `src/worker.js` | Server: sign-in, saving, uploads, views, polls, Spotify |
 | `src/github.js` | Reads the public projects and activity of a GitHub account |
+| `src/discord.js` | Discord sign-in, and the online status read through Lanyard |
 | `public/js/schema.js` | Every option, its default value and its validation, shared by server and browser |
 | `public/js/render.js` | Draws the card |
 | `public/frames/` | The frames: looping WebP images, plus a still version of each |
@@ -185,7 +207,9 @@ npx wrangler secret put GITHUB_TOKEN
 
 - One owner, one password. Passwords changed from the dashboard are stored as a PBKDF2 hash.
 - Views are counted with a salted hash that is deleted after two days. No cookies for visitors.
-- A strict Content Security Policy limits what the page can load. Fonts come from Google Fonts, and covers from Spotify.
+- A strict Content Security Policy limits what the page can load. Fonts come from Google Fonts, covers from Spotify, and badges
+  from Discord.
+- Your Discord user ID stays on the server: visitors never receive it.
 
 To report a vulnerability, use the repository's private **Security › Report a vulnerability** form rather than a public issue.
 

@@ -4,6 +4,8 @@
 // Without a server key (or if the API refuses), the Worker reads Spotify's public preview tags; if that fails
 // too, the official embed player is shown instead.
 import { spotifyEmbedUrl } from './schema.js';
+import { svg, UI, LINK_ICONS } from './icons.js';
+import { deckHtml, record } from './disc.js';
 import { tr } from './i18n.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,16 +31,53 @@ export function embedHtml(sp) {
     allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
 }
 
+// Simple player: one track at a time, with a turning record or the cover, and no list on screen.
+function mountDeck(box, sp, sig, j) {
+  let i = 0; let on = false; let paused = true; let armed = false; let shown = null;
+  const cover = (t) => (t.image || j.image ? `<img src="${esc(t.image || j.image)}" alt="" decoding="async">` : svg(LINK_ICONS.music));
+  const t0 = j.tracks[0]; const many = j.tracks.length > 1;
+  box.innerHTML = `<div class="pf-sp pf-deck">
+    <a class="pf-sp-open" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(tr('Open in Spotify'))}" data-tip="${esc(tr('Open in Spotify'))}">${LOGO}</a>
+    ${deckHtml(sp.view, cover(t0))}
+    <div class="pf-deck-t" aria-live="polite"><b></b><small></small></div>
+    <div class="pf-ctrls">${many ? `<button type="button" data-d="-1" aria-label="${esc(tr('Previous track'))}">${svg(UI.prev)}</button>` : ''}<button type="button" class="pf-play" data-d="0"></button>${many ? `<button type="button" data-d="1" aria-label="${esc(tr('Next track'))}">${svg(UI.next)}</button>` : ''}</div>
+    <div class="pf-sp-now"></div></div>`;
+  const deck = box.firstElementChild; const turn = record(deck); const btn = deck.querySelector('.pf-play');
+  const paint = () => {
+    const t = j.tracks[i];
+    deck.querySelector('b').textContent = t.title; deck.querySelector('small').textContent = t.artists;
+    if (shown !== t) { shown = t; const c = deck.querySelector('.pf-disc-l, .pf-big'); c.innerHTML = cover(t); c.querySelector('img')?.addEventListener('error', () => { c.innerHTML = svg(LINK_ICONS.music); }); }
+    btn.innerHTML = svg(on && !paused ? UI.pause : UI.play); btn.setAttribute('aria-label', on && !paused ? tr('Pause') : tr('Play'));
+    turn(on && !paused);
+  };
+  const player = makePlayer(deck, sig, t0.id, (s) => {
+    // End of a track: the position stays on the last instant. Armed again once the next track is under way.
+    if (s.position && s.position < s.duration - 1500) armed = true;
+    const over = armed && s.duration && s.position >= s.duration - 60;
+    paused = s.paused || over;
+    if (on && over && many) go(i + 1); else paint();
+  });
+  const go = (n) => { i = (n + j.tracks.length) % j.tracks.length; on = true; paused = true; armed = false; paint(); player.play(j.tracks[i].id); };
+  deck.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-d]'); if (!b) return;
+    if (+b.dataset.d) go(i + +b.dataset.d); else if (!on) go(i); else player.tell(paused ? 'sp-resume' : 'sp-pause');
+  }, sig);
+  paint();
+  return () => { turn(false); player.close(false); };
+}
+
 export function mountSpotify(box, sp, sig, coverFx = 'none') {
   if (!box || !sp?.id) return () => {};
-  if (!['playlist', 'album', 'track', 'artist'].includes(sp.type)) { box.innerHTML = embedHtml(sp); return () => {}; }
-  box.innerHTML = `<div class="pf-sp is-loading${sp.compact ? ' compact' : ''}${sp.type === 'track' ? ' single' : ''}" aria-busy="true">${'<div class="pf-sp-skel"><i></i><span></span></div>'.repeat(sp.type === 'track' ? 1 : sp.compact ? 3 : 5)}</div>`;
-  let dead = false; let pending = '';
-  const stop = () => { dead = true; };
+  if (sp.view === 'official' || !['playlist', 'album', 'track', 'artist'].includes(sp.type)) { box.innerHTML = embedHtml(sp); return () => {}; }
+  const simple = sp.view === 'vinyl' || sp.view === 'cover';
+  box.innerHTML = simple ? '<div class="pf-sp pf-deck is-loading" aria-busy="true"></div>' : `<div class="pf-sp is-loading${sp.compact ? ' compact' : ''}${sp.type === 'track' ? ' single' : ''}" aria-busy="true">${'<div class="pf-sp-skel"><i></i><span></span></div>'.repeat(sp.type === 'track' ? 1 : sp.compact ? 3 : 5)}</div>`;
+  let dead = false; let stopDeck = () => {}; let player = null;
+  const stop = () => { dead = true; stopDeck(); player?.close(false); };
   sig.signal.addEventListener('abort', stop);
 
   loadList(sp).then((j) => {
     if (dead) return;
+    if (simple) { stopDeck = mountDeck(box, sp, sig, j); return; }
     const total = Math.max(j.total || 0, j.tracks.length); const more = total - j.tracks.length;
     box.innerHTML = `<div class="pf-sp cov-${coverFx}${sp.compact ? ' compact' : ''}">
       <div class="pf-sp-head">${j.image ? `<img src="${esc(j.image)}" alt="" decoding="async">` : ''}
@@ -51,85 +90,86 @@ export function mountSpotify(box, sp, sig, coverFx = 'none') {
         ${more > 0 ? `<li><a class="pf-sp-more" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">${esc(tr('See the rest on Spotify'))} (+${more})</a></li>` : ''}</ol>
       <div class="pf-sp-now"></div></div>`;
     box.querySelector('.pf-sp-stop').addEventListener('click', () => close(), sig);
-    prepare(j.tracks[0].id);
+    player = makePlayer(box.querySelector('.pf-sp'), sig, j.tracks[0].id);
     box.querySelector('.pf-sp-list').addEventListener('click', (e) => {
       const b = e.target.closest('[data-sp-track]');
       if (b) play(b);
     }, sig);
   }).catch(() => { if (!dead) box.innerHTML = embedHtml(sp); });
 
-  // The player frame (/sp-player) is loaded ahead of time, collapsed, with the first track ready, once the
-  // list is on screen: a click then only switches the track instead of loading Spotify's player first.
-  // Stop removes the frame (the sound is cut at once) and a fresh one is prepared right after.
-  let frame = null; let ready = false; let first = '';
-  const nowEl = () => box.querySelector('.pf-sp-now');
-  function makeFrame() {
-    if (frame || dead || !first) return;
-    frame = document.createElement('iframe');
-    frame.className = 'pf-sp-frame';
-    frame.src = '/sp-player';
-    frame.title = 'Spotify';
-    frame.allow = 'autoplay; encrypted-media';
-    frame.tabIndex = -1;
-    nowEl()?.replaceChildren(frame);
-  }
   function close(rebuild = true) {
-    pending = '';
-    if (frame) { try { frame.contentWindow.postMessage({ type: 'sp-stop' }, location.origin); } catch {} frame.remove(); }
-    frame = null; ready = false;
-    const now = nowEl();
-    if (now) { now.classList.remove('show'); now.replaceChildren(); }
+    player?.close(rebuild);
     const st = box.querySelector('.pf-sp-stop');
     if (st) st.hidden = true;
     box.querySelectorAll('[data-sp-track].on').forEach((x) => x.classList.remove('on'));
-    if (rebuild) setTimeout(makeFrame, 400);
   }
-  function prepare(firstId) {
-    first = `spotify:track:${firstId}`;
-    const list = box.querySelector('.pf-sp');
-    const io = new IntersectionObserver((en) => {
-      if (!en.some((x) => x.isIntersecting)) return;
-      io.disconnect();
-      // Spotify's player is heavy: wait for an idle moment so it never cuts into the card's entrance.
-      const t = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(makeFrame, { timeout: 3000 }) : makeFrame()), 1500);
-      sig.signal.addEventListener('abort', () => clearTimeout(t));
-    });
-    io.observe(list);
-    sig.signal.addEventListener('abort', () => io.disconnect());
-    list.addEventListener('pointerenter', makeFrame, { ...sig, once: true }); // hovering the list loads it at once
-  }
-  window.addEventListener('pagehide', () => close(false), sig);
-  window.addEventListener('message', (e) => {
-    if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
-    if (e.data?.type === 'sp-ready') {
-      ready = true;
-      if (pending) send(pending); else frame.contentWindow.postMessage({ type: 'sp-preload', uri: first }, location.origin);
-    }
-    if (e.data?.type === 'sp-error') {
-      const id = (pending || first).split(':').pop();
-      const now = nowEl();
-      now.classList.add('show');
-      now.innerHTML = `<p class="pf-sp-err">${esc(tr('Spotify player unavailable.'))} <a href="https://open.spotify.com/track/${esc(id)}" target="_blank" rel="noopener noreferrer">${esc(tr('Open in Spotify'))}</a></p>`;
-      frame = null;
-    }
-  }, sig);
-  const send = (uri) => { frame.contentWindow.postMessage({ type: 'sp-play', uri }, location.origin); pending = ''; };
-
   function play(btn) {
-    if (btn.classList.contains('on') && frame) { close(); return; } // second click on the same track stops it
-    const uri = `spotify:track:${btn.dataset.spTrack}`;
+    if (btn.classList.contains('on') && player.open) { close(); return; } // second click on the same track stops it
     box.querySelectorAll('[data-sp-track].on').forEach((x) => x.classList.remove('on'));
     btn.classList.add('on');
-    nowEl().classList.add('show');
     box.querySelector('.pf-sp-stop').hidden = false;
     requestAnimationFrame(() => { // keep the chosen track above the player, scrolling only the list
       const list = box.querySelector('.pf-sp-list');
       const over = btn.offsetTop - list.offsetTop + btn.offsetHeight - (list.scrollTop + list.clientHeight - 88);
       if (over > 0) list.scrollBy({ top: over, behavior: 'smooth' });
     });
-    pending = uri;
-    if (!frame) { makeFrame(); return; }
-    if (ready) send(uri);
+    player.play(btn.dataset.spTrack);
   }
-  return () => { stop(); close(false); };
+  return stop;
+}
+
+// The player frame (/sp-player) is loaded ahead of time, collapsed, with the first track ready, once the
+// block is on screen: a click then only switches the track instead of loading Spotify's player first.
+// Stop removes the frame (the sound is cut at once) and a fresh one is prepared right after.
+function makePlayer(root, sig, firstId, onState = () => {}) {
+  const uriOf = (id) => `spotify:track:${id}`; const first = uriOf(firstId); const now = root.querySelector('.pf-sp-now');
+  let frame = null; let ready = false; let pending = ''; let dead = false;
+  const post = (m) => frame?.contentWindow?.postMessage(m, location.origin);
+  function makeFrame() {
+    if (frame || dead) return;
+    frame = document.createElement('iframe');
+    frame.className = 'pf-sp-frame';
+    frame.src = '/sp-player';
+    frame.title = 'Spotify';
+    frame.allow = 'autoplay; encrypted-media';
+    frame.tabIndex = -1;
+    now.replaceChildren(frame);
+  }
+  function close(rebuild = true) {
+    pending = '';
+    if (frame) { try { post({ type: 'sp-stop' }); } catch {} frame.remove(); }
+    frame = null; ready = false; dead = !rebuild;
+    now.classList.remove('show'); now.replaceChildren();
+    if (rebuild) setTimeout(makeFrame, 400);
+  }
+  const send = (uri) => { post({ type: 'sp-play', uri }); pending = ''; };
+  const io = new IntersectionObserver((en) => {
+    if (!en.some((x) => x.isIntersecting)) return;
+    io.disconnect();
+    // Spotify's player is heavy: wait for an idle moment so it never cuts into the card's entrance.
+    const t = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(makeFrame, { timeout: 3000 }) : makeFrame()), 1500);
+    sig.signal.addEventListener('abort', () => clearTimeout(t));
+  });
+  io.observe(root);
+  sig.signal.addEventListener('abort', () => io.disconnect());
+  root.addEventListener('pointerenter', makeFrame, { ...sig, once: true }); // hovering the block loads it at once
+  window.addEventListener('pagehide', () => close(false), sig);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { dead = false; makeFrame(); } }, sig);
+  window.addEventListener('message', (e) => {
+    if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
+    if (e.data?.type === 'sp-ready') { ready = true; if (pending) send(pending); else post({ type: 'sp-preload', uri: first }); }
+    if (e.data?.type === 'sp-state') onState(e.data);
+    if (e.data?.type === 'sp-error') {
+      const id = (pending || first).split(':').pop();
+      now.classList.add('show');
+      now.innerHTML = `<p class="pf-sp-err">${esc(tr('Spotify player unavailable.'))} <a href="https://open.spotify.com/track/${esc(id)}" target="_blank" rel="noopener noreferrer">${esc(tr('Open in Spotify'))}</a></p>`;
+      frame = null;
+    }
+  }, sig);
+  return {
+    close,
+    play(id) { now.classList.add('show'); pending = uriOf(id); if (!frame) makeFrame(); else if (ready) send(pending); },
+    tell: (type) => post({ type }),
+    get open() { return !!frame; },
+  };
 }

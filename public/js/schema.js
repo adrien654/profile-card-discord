@@ -70,6 +70,8 @@ export const OPTIONS = {
   fxOverlay: [['none', 'None'], ['aurora', 'Northern lights'], ['rays', 'Light rays'], ['orbs', 'Floating orbs'], ['grain', 'Film grain'], ['scanlines', 'CRT screen'], ['fog', 'Mist']],
   fxClick: [['none', 'None'], ['ripple', 'Ripple'], ['shock', 'Shockwave'], ['hearts', 'Hearts'], ['petals', 'Petals'], ['stars', 'Stars'], ['notes', 'Music notes'], ['confetti', 'Confetti'], ['emoji', 'Emoji of your choice']],
   fxCovers: [['none', 'Plain'], ['zoom', 'Zoom on hover'], ['vinyl', 'Spinning vinyl'], ['eq', 'Equaliser while playing'], ['tilt', 'Tilt on hover']],
+  spotifyView: [['list', 'Track list'], ['vinyl', 'Spinning record'], ['cover', 'Cover'], ['official', 'Spotify’s official player']],
+  audioView: [['bar', 'Compact bar'], ['vinyl', 'Spinning record'], ['cover', 'Cover']],
   githubSort: [['stars', 'Most stars'], ['recent', 'Most recent']],
   githubColor: [['green', 'GitHub green'], ['accent', 'Accent colour']],
   quality: [['auto', 'Automatic'], ['high', 'Maximum quality'], ['light', 'Lightweight']],
@@ -110,7 +112,7 @@ export const GRADIENTS = {
   matrix: ['#000000', '#0bd16a'],
 };
 
-export const CARD_ITEMS = [['avatar', 'Avatar'], ['name', 'Name'], ['status', 'Status'], ['details', 'Pronouns, location and time'], ['badges', 'Badges'], ['bio', 'Bio'], ['links', 'Links'], ['player', 'Audio player'], ['spotify', 'Spotify'], ['github', 'GitHub'], ['views', 'Number of views']];
+export const CARD_ITEMS = [['avatar', 'Avatar'], ['name', 'Name'], ['status', 'Status'], ['details', 'Pronouns, location and time'], ['badges', 'Badges'], ['discord', 'Discord badges'], ['bio', 'Bio'], ['activity', 'Discord activity'], ['links', 'Links'], ['player', 'Audio player'], ['spotify', 'Spotify'], ['github', 'GitHub'], ['views', 'Number of views']];
 
 // Spotify embed: only a content type and its 22-character ID are kept, never the pasted HTML.
 // Accepts the embed <iframe> code, an open.spotify.com link or a spotify: URI.
@@ -134,6 +136,17 @@ export function pickRepos(list, gh) {
   return list.filter((r) => (gh.forks || !r.fork) && !gh.hidden.includes(r.name))
     .sort(gh.sort === 'recent' ? recent : (a, b) => b.stars - a.stars || recent(a, b)).slice(0, gh.max);
 }
+
+// Discord. Steps of the badges with levels: months, gifts, hours, games or years.
+export const DISCORD_STEPS = {
+  nitro: [1, 3, 6, 12, 24, 36, 60, 72], boost: [1, 2, 3, 6, 9, 12, 15, 18, 24], gift: [1, 2, 3, 6, 10, 20],
+  time: [1, 5, 20, 75, 150, 300, 500, 1000, 2000, 5000], variety: [2, 5, 10, 15, 20, 30, 40, 60, 80, 100], stream: [1, 5, 20, 75, 150, 300, 500, 1000, 2000, 5000],
+  age: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+};
+// A user ID holds the date the account was created. Returns full years, 10 at most.
+export const discordAge = (id) => (id ? Math.min(10, Math.max(0, Math.floor((Date.now() - (Number(BigInt(id) >> 22n) + 1420070400000)) / 31557600000))) : 0);
+// A user ID, alone or inside the address of a profile. Returns '' for anything else.
+export const parseDiscordId = (v) => /(?:^|\/users\/)(\d{15,22})\/?$/.exec(String(v || '').trim())?.[1] || '';
 
 // Items hidden until the owner turns them on.
 const ITEM_OFF = new Set(['views']);
@@ -225,9 +238,10 @@ export function defaultProfile(username = '') {
     fx: { border: 'none', shine: 'none', avatar: 'none', links: 'none', idle: 'none', bg: 'none', overlay: 'none', click: 'none', covers: 'none', frame: 'none', cardFrame: 'none', frameFx: 'full', frameColor: '', cardFrameColor: '', frameMedia: '', color: '', emoji: '🎉', quality: 'auto' },
     particles: { type: 'none', amount: 40, speed: 'normal', color: '', emoji: '✨' },
     cursor: { shape: 'system', emoji: '✦', fx: 'none', color: '#ffffff' },
-    audio: { enabled: false, tracks: [], autoplay: true, volume: 0.6, loop: true },
-    spotify: { type: '', id: '', compact: false },
-    crm: { icon: '', a: '', b: '' }, // the dashboard itself: icon, main and secondary colours ('' = original)
+    audio: { enabled: false, tracks: [], autoplay: true, volume: 0.6, loop: true, view: 'bar' },
+    spotify: { type: '', id: '', compact: false, view: 'list' },
+    discord: { id: '', name: '', flags: 0, nitro: 0, tag: { text: '', guild: '', badge: '' }, tagOn: true, status: true, showAge: true, known: false, quest: false, orbs: false, levels: { nitro: 0, boost: 0, gift: 0, time: 0, variety: 0, stream: 0 } },
+    crm: { icon: '', accent: '', bg: '' }, // the dashboard itself: icon, second colour and background ('' = original)
     github: { user: '', graph: true, repos: true, max: 4, sort: 'stars', forks: false, color: 'green', hidden: [] },
     layout: { mode: 'card', hint: true },
     sections: [],
@@ -276,6 +290,18 @@ function cleanSectionData(type, d, m, link, drafts) {
   }
 }
 
+function cleanDiscord(d) {
+  const flake = (v) => (typeof v === 'string' && /^\d{15,22}$/.test(v) ? v : ''); const tag = obj(d.tag); const guild = flake(tag.guild);
+  const id = flake(d.id);
+  return {
+    ...(d.on === true && !id ? { on: true, age: int(d.age, 0, 10, 0) } : {}), // what visitors get in place of the ID
+    id, name: line(d.name, 40), flags: int(d.flags, 0, 2 ** 45, 0), nitro: int(d.nitro, 0, 3, 0),
+    tag: { text: guild ? line(tag.text, 8) : '', guild, badge: guild && /^[0-9a-f_]{8,40}$/.test(tag.badge || '') ? tag.badge : '' },
+    tagOn: bool(d.tagOn, true), status: bool(d.status, true), showAge: bool(d.showAge, true), known: bool(d.known, false), quest: bool(d.quest, false), orbs: bool(d.orbs, false),
+    levels: Object.fromEntries(['nitro', 'boost', 'gift', 'time', 'variety', 'stream'].map((k) => [k, int(obj(d.levels)[k], 0, DISCORD_STEPS[k].length, 0)])),
+  };
+}
+
 // owned: Set of media keys belonging to the user (server side) or null (client side, pattern only).
 // drafts: keeps unfinished links, questions, answers… so the owner finds them again. Never for visitors.
 export function sanitizeProfile(input, username = '', owned = null, { drafts = false } = {}) {
@@ -289,7 +315,9 @@ export function sanitizeProfile(input, username = '', owned = null, { drafts = f
   const items = arr(card.items, 20).map(obj)
     .filter((i) => CARD_ITEMS.some(([k]) => k === i.k) && !seen.has(i.k) && seen.add(i.k))
     .map((i) => ({ k: i.k, on: bool(i.on, true) }));
-  // Items added since the card was saved go at the end, but above the view counter when it closes the card.
+  // Items added since the card was saved: the Discord ones take a natural place, the others go at the end, but above the
+  // view counter when it closes the card.
+  for (const [k, prev] of [['discord', 'badges'], ['activity', 'bio']]) if (!seen.has(k) && seen.has(prev)) { seen.add(k); items.splice(items.findIndex((i) => i.k === prev) + 1, 0, { k, on: true }); }
   for (const [k] of CARD_ITEMS) if (!seen.has(k)) items.splice(k !== 'views' && items.at(-1)?.k === 'views' ? -1 : items.length, 0, { k, on: !ITEM_OFF.has(k) });
 
   const bg = obj(p.bg); const intro = obj(p.intro); const cur = obj(p.cursor);
@@ -421,6 +449,7 @@ export function sanitizeProfile(input, username = '', owned = null, { drafts = f
       enabled: bool(audio.enabled, D.audio.enabled),
       autoplay: bool(audio.autoplay, D.audio.autoplay),
       loop: bool(audio.loop, D.audio.loop),
+      view: oneOf(audio.view, keys('audioView'), D.audio.view),
       volume: num(audio.volume, 0, 1, D.audio.volume),
       tracks: arr(audio.tracks, 10).map(obj).map((t) => ({
         id: sid(t.id), media: m(t.media), cover: m(t.cover),
@@ -428,8 +457,9 @@ export function sanitizeProfile(input, username = '', owned = null, { drafts = f
         lyrics: str(t.lyrics, 8000), offset: int(t.offset, -15000, 15000, 0),
       })).filter((t) => t.media),
     },
-    spotify: { type: spOk ? spo.type : '', id: spOk ? spo.id : '', compact: bool(spo.compact, false) },
-    crm: { icon: m(obj(p.crm).icon), a: color(obj(p.crm).a, ''), b: color(obj(p.crm).b, '') },
+    spotify: { type: spOk ? spo.type : '', id: spOk ? spo.id : '', compact: bool(spo.compact, false), view: oneOf(spo.view, keys('spotifyView'), 'list') },
+    discord: cleanDiscord(obj(p.discord)),
+    crm: { icon: m(obj(p.crm).icon), accent: color(obj(p.crm).accent, color(obj(p.crm).a, '')), bg: color(obj(p.crm).bg, '') }, // a: name used before 1.6
     github: {
       user: parseGithub(gh.user), graph: bool(gh.graph, true), repos: bool(gh.repos, true), max: int(gh.max, 1, 12, D.github.max),
       sort: oneOf(gh.sort, keys('githubSort'), D.github.sort), forks: bool(gh.forks, false), color: oneOf(gh.color, keys('githubColor'), D.github.color),

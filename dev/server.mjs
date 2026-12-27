@@ -24,7 +24,7 @@ if (existsSync(varsFile)) {
   }
 }
 // Environment variables override .dev.vars for these keys (handy for one-off tests).
-for (const k of ['HASH_SALT', 'OWNER_PASSWORD', 'OWNER_SLUG', 'CONFIRM_EMAILS']) if (process.env[k]) vars[k] = process.env[k];
+for (const k of ['HASH_SALT', 'OWNER_PASSWORD', 'OWNER_SLUG', 'CONFIRM_EMAILS', 'DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET', 'SPOTIFY_CLIENT_ID', 'SPOTIFY_CLIENT_SECRET']) if (process.env[k]) vars[k] = process.env[k];
 
 // ---- D1 shim ----
 const sqlite = new DatabaseSync(path.join(dataDir, 'dev.sqlite'));

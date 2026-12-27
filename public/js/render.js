@@ -2,6 +2,8 @@ import { FONTS, fontUrl, GRADIENTS, BADGES, OPTIONS, parseLyrics } from './schem
 import { tr, lang } from './i18n.js';
 import { mountSpotify } from './spotify.js';
 import { mountGithub } from './github.js';
+import { badgesHtml as discordHtml, tagHtml, mountDiscord } from './discord.js';
+import { deckHtml, record } from './disc.js';
 import { svg, linkIconHtml, APPS, BADGE_ICONS, UI, LINK_ICONS } from './icons.js';
 import { playIntro, revealCard, startMotion, startCursor } from './effects.js';
 import { liquidGlass } from './liquid.js';
@@ -44,7 +46,7 @@ function nameHtml(p) {
 function avatarHtml(p) {
   const src = p.avatar ? media(p.avatar) : '';
   const initial = esc(Array.from(p.name || '?')[0] || '?');
-  const dot = p.status.type === 'none' ? '' : `<span class="pf-dot st-${p.status.type}" role="img" aria-label="${esc(tr(OPTIONS.status.find((x) => x[0] === p.status.type)[1]))}"></span>`;
+  const dot = p.status.type === 'none' ? (p.discord?.status && (p.discord.id || p.discord.on) ? '<span class="pf-dot" role="img" hidden></span>' : '') : `<span class="pf-dot st-${p.status.type}" role="img" aria-label="${esc(tr(OPTIONS.status.find((x) => x[0] === p.status.type)[1]))}"></span>`;
   return avatarFxHtml(p.fx, p.card.avatarShape, `<div class="pf-avatar av-${p.card.avatarShape}" data-depth="avatar">${src
     ? `<img src="${esc(src)}" alt="" decoding="async">`
     : `<span class="pf-avatar-initial" aria-hidden="true">${initial}</span>`}</div>`, dot);
@@ -69,9 +71,9 @@ function linksHtml(p) {
 }
 function playerHtml(p) {
   if (!p.audio.enabled || !p.audio.tracks.length) return '';
-  const multi = p.audio.tracks.length > 1;
-  return `<div class="pf-player" role="group" aria-label="${esc(tr('Audio player'))}">
-    <div class="pf-cover" data-a="cover">${svg(LINK_ICONS.music)}</div>
+  const multi = p.audio.tracks.length > 1; const deck = p.audio.view === 'vinyl' || p.audio.view === 'cover';
+  return `<div class="pf-player${deck ? ' pf-deck' : ''}" role="group" aria-label="${esc(tr('Audio player'))}">
+    ${deck ? deckHtml(p.audio.view, svg(LINK_ICONS.music), 'data-a="cover"') : `<div class="pf-cover" data-a="cover">${svg(LINK_ICONS.music)}</div>`}
     <div class="pf-meta">
       <div class="pf-tt"><span data-a="title"></span><small data-a="artist"></small></div>
       <div class="pf-seekrow"><span data-a="cur">0:00</span><input type="range" class="pf-seek" data-a="seek" min="0" max="1000" value="0" aria-label="${esc(tr('Position in the track'))}"><span data-a="dur">0:00</span></div>
@@ -132,12 +134,14 @@ function cardHtml(p, views) {
     status: () => statusHtml(p),
     details: () => detailsHtml(p),
     avatar: () => avatarHtml(p),
-    name: () => nameHtml(p),
+    name: () => { const n = nameHtml(p); const d = p.discord; return n && d?.tagOn && (d.id || d.on) ? `<div class="pf-nameline">${n}${tagHtml(d.tag)}</div>` : n; },
     badges: () => badgesHtml(p),
     bio: () => (!p.bio ? '' : p.card.bioFx === 'none' ? `<p class="pf-bio">${esc(p.bio)}</p>` : `<p class="pf-bio pf-bio-anim pf-bio-${p.card.bioFx}" aria-label="${esc(p.bio.replace(/\n+/g, ' — '))}"><span data-bio-text aria-hidden="true"></span></p>`),
     links: () => linksHtml(p),
     player: () => playerHtml(p),
     spotify: () => spotifyHtml(p),
+    discord: () => (p.discord?.id || p.discord?.on ? discordHtml(p.discord) : ''),
+    activity: () => (p.discord?.id || p.discord?.on ? '<div class="pf-act-box" data-discord></div>' : ''),
     github: () => githubHtml(p, false),
     views: () => viewsHtml(views),
   };
@@ -242,6 +246,9 @@ function createAudio(p, root, sig) {
     paintLyrics();
     if (play) el.play().catch(() => {});
   }
+  const turn = record(root.querySelector('.pf-player'));
+  el.addEventListener('playing', () => turn(true), sig);
+  for (const ev of ['pause', 'waiting', 'ended', 'emptied']) el.addEventListener(ev, () => turn(false), sig);
   const paintPlay = () => set('play', (b) => { b.innerHTML = svg(el.paused ? UI.play : UI.pause); b.setAttribute('aria-label', tr(el.paused ? 'Play' : 'Pause')); });
   el.addEventListener('play', paintPlay, sig);
   el.addEventListener('pause', paintPlay, sig);
@@ -362,6 +369,7 @@ export function mountProfile(host, payload, opts = {}) {
   stops.push(startClock(root, p));
   stops.push(mountSpotify(root.querySelector('[data-sp-box]'), p.spotify, sig, p.fx.covers));
   root.querySelectorAll('[data-gh-box]').forEach((box) => mountGithub(box, p.github, ac.signal, opts.preview));
+  mountDiscord(root, p, ac.signal, opts.preview);
   const parts = startParticles(root.querySelector('.pf-particles'), p.particles, ac.signal);
   stops.push(parts);
   let stopGlass = () => {};

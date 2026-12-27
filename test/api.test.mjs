@@ -89,8 +89,8 @@ test('media: upload, partial read, deletion', async () => {
 });
 
 test('dashboard colours and icon: kept for the owner only', async () => {
-  const saved = await edit((p) => { p.crm = { icon: 'aaaaaaaaaaaaaaaaaaaa.png', a: '#12AB34', b: 'red;}' }; });
-  assert.deepEqual(saved.crm, { icon: '', a: '#12ab34', b: '' });
+  const saved = await edit((p) => { p.crm = { icon: 'aaaaaaaaaaaaaaaaaaaa.png', a: '#12AB34', bg: 'red;}' }; });
+  assert.deepEqual(saved.crm, { icon: '', accent: '#12ab34', bg: '' });
   for (const url of ['/', '/api/public/me']) assert.ok(!/"crm"|#12ab34/.test((await visitor('GET', url)).text), url);
 });
 

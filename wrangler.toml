@@ -40,4 +40,5 @@ migrations_dir = "migrations"
 #   OWNER_PASSWORD                              dashboard password, 10 characters or more
 #   CONFIRM_EMAILS                              optional, comma separated
 #   SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET    optional
+#   DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET    optional, for the "Sign in with Discord" button
 #   GITHUB_TOKEN                                optional, no permission needed

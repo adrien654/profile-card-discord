@@ -25,6 +25,7 @@ function create(uri) {
   api.createController(document.getElementById('host'), { uri, width: '100%', height: 80 }, (c) => {
     ctrl = c;
     c.addListener('ready', start);
+    c.addListener('playback_update', (e) => tell({ type: 'sp-state', paused: !!e.data.isPaused, position: e.data.position || 0, duration: e.data.duration || 0 }));
     setTimeout(start, 1200); // a click made while the controller was being built, if 'ready' came before the listener
   });
 }
@@ -44,6 +45,8 @@ window.addEventListener('message', (e) => {
   if (e.origin !== parentOrigin || e.source !== parent) return;
   if (e.data?.type === 'sp-preload' && /^spotify:track:[A-Za-z0-9]{22}$/.test(e.data.uri)) create(e.data.uri);
   if (e.data?.type === 'sp-play' && /^spotify:track:[A-Za-z0-9]{22}$/.test(e.data.uri)) play(e.data.uri);
+  if (e.data?.type === 'sp-pause') ctrl?.pause();
+  if (e.data?.type === 'sp-resume') ctrl?.resume();
   if (e.data?.type === 'sp-stop' && ctrl) { wanted = ''; ctrl.pause(); }
 });
 const s = document.createElement('script');

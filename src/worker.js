@@ -1,13 +1,14 @@
-import { sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE, pickRepos } from '../public/js/schema.js';
+import { sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE, pickRepos, parseDiscordId, discordAge } from '../public/js/schema.js';
 import { stripMetadata } from './strip.js';
 import { githubData } from './github.js';
+import { loginUrl, readAccount, readPresence } from './discord.js';
 
 const SESSION_TTL = 30 * 864e5;
 const enc = new TextEncoder();
 
 const CSP = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: blob: https://i.scdn.co https://mosaic.scdn.co https://*.spotifycdn.com",
+  "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: blob: https://i.scdn.co https://mosaic.scdn.co https://*.spotifycdn.com https://cdn.discordapp.com https://media.discordapp.net",
   "media-src 'self' blob:", "connect-src 'self'", "frame-src 'self' https://open.spotify.com", "frame-ancestors 'self'",
   "base-uri 'none'", "form-action 'self'", "object-src 'none'",
 ].join('; ');
@@ -246,6 +247,10 @@ async function loadProfile(env, user, { drafts = false } = {}) {
   try { data = row ? JSON.parse(row.data) : null; } catch { data = null; }
   return sanitizeProfile(data || defaultProfile(user.username), user.username, await ownedMedia(env, user.id), { drafts });
 }
+async function saveProfile(env, user, profile) {
+  await env.DB.prepare('INSERT INTO profiles (user_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
+    .bind(user.id, JSON.stringify(profile), Date.now()).run();
+}
 // What visitors receive: everything the owner has hidden is left out, so it cannot be read in the page source.
 function publicProfile(p) {
   const shown = (k) => p.card.items.some((i) => i.k === k && i.on);
@@ -257,11 +262,18 @@ function publicProfile(p) {
     badges: shown('badges') ? p.badges : [],
     links: shown('links') || sections.some((s) => s.type === 'links') ? p.links : [],
     spotify: shown('spotify') ? p.spotify : { ...p.spotify, type: '', id: '' },
+    discord: publicDiscord(p.discord, shown('discord')),
     github: { ...p.github, hidden: [], user: shown('github') || sections.some((s) => s.type === 'github') ? p.github.user : '' },
     audio: p.audio.enabled ? p.audio : { ...p.audio, tracks: [] },
     bg: { ...p.bg, media: p.bg.type === 'image' || p.bg.type === 'video' ? p.bg.media : '' },
     intro: { ...p.intro, media: p.intro.enabled && p.intro.mode === 'image' ? p.intro.media : '' },
   };
+}
+// The Discord ID stays on the server: visitors get the badges, the tag, and the status through /api/discord.
+function publicDiscord(d, badges) {
+  if (!d.id) return defaultProfile().discord;
+  const base = badges ? { ...d, age: d.showAge ? discordAge(d.id) : 0 } : { ...defaultProfile().discord, status: d.status, tagOn: d.tagOn };
+  return { ...base, on: true, id: '', name: '', tag: d.tagOn ? d.tag : { text: '', guild: '', badge: '' } };
 }
 async function voterHash(env, req, ownerId, sectionId) {
   return salted(env, `${clientIp(req)}|${req.headers.get('user-agent') || ''}|${ownerId}|${sectionId}`);
@@ -404,7 +416,7 @@ async function quotaInfo(env, userId) {
   const maxWrites = intVar(env.R2_MAX_WRITES_MONTH, 8e5);
   return {
     enabled: true, mode: env.MEDIA ? 'r2' : 'db',
-    used: u.b, files: u.n, quota: intVar(env.USER_QUOTA_BYTES, 60e6), maxFiles: 80,
+    used: u.b, files: u.n, quota: intVar(env.USER_QUOTA_BYTES, 60e6),
     globalFull: g.bytes >= maxBytes * 0.98 || g.writes >= maxWrites,
     limits: env.MEDIA ? LIMITS : DB_LIMITS,
   };
@@ -421,7 +433,6 @@ async function uploadMedia(req, env, url, user) {
 
   const q = await quotaInfo(env, user.id);
   if (q.globalFull) return err(507, 'Uploads are paused: the service’s free storage limit is almost reached.');
-  if (q.files >= q.maxFiles) return err(507, 'Maximum number of files reached. Delete one to continue.');
   if (q.used + len > q.quota) return err(507, `Personal space full (${Math.round(q.quota / 1e6)} MB). Delete media to continue.`);
 
   let buf = new Uint8Array(await req.arrayBuffer());
@@ -534,6 +545,7 @@ const spTrack = (t, fallbackImg = '') => (t && t.id && t.type !== 'episode' ? {
 // Fallback when the Web API is not configured or refuses (403 since Spotify's 2026 rules): the link-preview
 // tags (Open Graph) of Spotify's public pages, which robots.txt allows. The page of a playlist or album lists
 // its first 30 tracks; each track page gives title, artist, duration and cover. Only the <head> is read.
+const SP_MAX = 500; // tracks listed at most
 const SP_PAGE_TRACKS = 30; // 1 page + 30 tracks + the API attempts stay under the 50 requests of the free plan
 const unent = (s) => s.replace(/&(?:amp|lt|gt|quot|apos|#(\d{1,7})|#x([0-9a-f]{1,6}));/gi, (m, d, x) => {
   if (d || x) { const n = parseInt(d || x, d ? 10 : 16); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ''; }
@@ -581,18 +593,19 @@ async function spotifyList(req, env, url, ctx, type, id) {
     if (!me) return err(404, 'Content not shown on this card.');
   }
   const cache = globalThis.caches?.default;
-  const key = new Request(`https://cache.invalid/spotify/v3/${type}/${id}`);
+  const key = new Request(`https://cache.invalid/spotify/v4/${type}/${id}`);
   const hit = cache && await cache.match(key);
   if (hit) return new Response(hit.body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
   if (await limited(env, 'sp:' + clientIp(req), 30, 600e3)) return err(429, 'Too many requests. Try again later.');
   const keyed = !!(env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET);
   try {
     let out;
-    try { out = keyed ? await spotifyFromApi(env, type, id) : null; } catch (e) { console.warn('spotify api', e.message, e.status); }
-    if (!out?.tracks.length) out = await spotifyFromPages(type, id);
+    let refused = 0;
+    try { out = keyed ? await spotifyFromApi(env, type, id) : null; } catch (e) { refused = e.status || -1; console.warn('spotify api', e.message, e.status); }
+    if (!out?.tracks.length) out = { ...await spotifyFromPages(type, id), refused };
     out.name = String(out.name || '').slice(0, 120);
     out.total = Math.max(out.total || 0, out.tracks.length);
-    out.tracks = out.tracks.slice(0, 50);
+    out.tracks = out.tracks.slice(0, SP_MAX);
     const body = JSON.stringify(out);
     if (cache) ctx.waitUntil(cache.put(key, new Response(body, { headers: { 'cache-control': `public, max-age=${out.partial ? 300 : out.source === 'pages' ? 21600 : 3600}` } })));
     return new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -604,9 +617,15 @@ async function spotifyFromApi(env, type, id) {
   let out;
   if (type === 'playlist') {
     const pl = await spGet(env, `/playlists/${id}?market=FR`);
-    const img = spImage(pl.images, 300);
-    const rows = pl.tracks?.items || pl.items?.items || [];
-    out = { name: pl.name, image: img, url: `https://open.spotify.com/playlist/${id}`, tracks: rows.map((e) => spTrack(e.track || e.item)).filter(Boolean) };
+    // Every track, 50 at a time.
+    const rows = []; let total = 0;
+    do {
+      const page = await spGet(env, `/playlists/${id}/items?market=FR&limit=50&offset=${rows.length}`);
+      total = Math.min(page.total || 0, SP_MAX);
+      if (!page.items?.length) break;
+      rows.push(...page.items);
+    } while (rows.length < total);
+    out = { name: pl.name, image: spImage(pl.images, 300), url: `https://open.spotify.com/playlist/${id}`, tracks: rows.map((e) => spTrack(e.item || e.track)).filter(Boolean) };
   } else if (type === 'album') {
     const al = await spGet(env, `/albums/${id}?market=FR`);
     const img = spImage(al.images, 160);
@@ -649,6 +668,55 @@ async function githubInfo(req, env, url, ctx, login) {
   }
   if (all) return json(data);
   return json({ user: data.user, repos: gh.repos ? pickRepos(data.repos || [], gh) : [], graph: gh.graph ? data.graph : null });
+}
+
+// ---------- Discord ----------
+const discordKeys = (env) => !!(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET);
+const stateName = (url) => (url.protocol === 'https:' ? '__Host-dcs' : 'dcs');
+// Presence of one account, kept 20 seconds. { off: true }: this account has not joined Lanyard's server.
+async function discordPresence(ctx, id) {
+  const cache = globalThis.caches?.default; const key = `https://cache.invalid/discord/v1/${id}`;
+  const hit = cache && await cache.match(key);
+  if (hit) return hit.json();
+  let d; try { d = await readPresence(id) || { off: true }; } catch (e) { console.warn('discord presence', e.message, e.status); d = { off: true, late: true }; }
+  if (cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(d), { headers: { 'cache-control': 'public, max-age=20' } })));
+  return d;
+}
+// Status, tag and activity of the owner's account, limited to what the card shows. all: everything, for the owner's preview.
+async function discordInfo(req, env, url, ctx) {
+  const all = url.searchParams.has('all');
+  const cache = globalThis.caches?.default; const key = `https://cache.invalid/discord/v1/card/${url.host}`;
+  const hit = !all && cache && await cache.match(key);
+  if (hit) return json(await hit.json());
+  if (await limited(env, 'dc:' + clientIp(req), 200, 600e3)) return err(429, 'Too many requests. Try again later.');
+  const p = await loadProfile(env, await getOwner(env)); const d = p.discord;
+  const activity = p.card.items.some((i) => i.k === 'activity' && i.on);
+  if (all && !(await getUser(req, env, url))) return err(404, 'This content is not shown on this card.');
+  let out = { off: true };
+  if (d.id && (all || activity || d.status || d.tagOn)) {
+    const live = await discordPresence(ctx, d.id);
+    if (!live.off) out = { status: all || d.status ? live.status : '', tag: all || d.tagOn ? live.tag : null, note: all || activity ? live.note : null, activities: all || activity ? live.activities : [] };
+  }
+  if (!all && cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': 'public, max-age=20' } })));
+  return json(out);
+}
+// Sign-in with Discord: the account is read once and written in the profile, no token is kept.
+async function discordLogin(req, env, url, user, back) {
+  const end = (r) => redirect(`/dashboard?discord=${r}#discord`, { 'set-cookie': sessionCookie(url, '', 0, stateName(url)) });
+  if (!discordKeys(env)) return end('keys');
+  if (!back) {
+    const state = token(16);
+    return redirect(loginUrl(env, url, state), { 'set-cookie': sessionCookie(url, state, 600, stateName(url)) });
+  }
+  const state = readCookie(req, stateName(url)); const q = url.searchParams;
+  if (!state || !safeEqual(state, q.get('state') || '')) return end('expired');
+  if (!q.get('code')) return end('refused');
+  let a; try { a = await readAccount(env, url, q.get('code')); } catch (e) { console.warn('discord sign-in', e.message, e.status); return end('failed'); }
+  if (!a.id) return end('failed');
+  const profile = await loadProfile(env, user, { drafts: true });
+  Object.assign(profile.discord, a);
+  await saveProfile(env, user, profile);
+  return end('ok');
 }
 
 // ---------- API ----------
@@ -739,8 +807,11 @@ async function api(req, env, url, ctx) {
   }
   if ((m = path.match(/^\/api\/github\/([A-Za-z0-9-]{1,39})$/)) && method === 'GET') return githubInfo(req, env, url, ctx, m[1]);
 
+  if (path === '/api/discord' && method === 'GET') return discordInfo(req, env, url, ctx);
+
   // ---- authenticated ----
   const user = await getUser(req, env, url);
+  if ((m = path.match(/^\/api\/discord\/(login|callback)$/)) && method === 'GET') return user ? discordLogin(req, env, url, user, m[1] === 'callback') : redirect('/admin');
   if (!user) return err(401, 'Please sign in.');
 
   if (path === '/api/me' && method === 'GET') {
@@ -752,17 +823,17 @@ async function api(req, env, url, ctx) {
       viewStats(env, user.id, 90),
     ]);
     return json({
-      user, profile, media: media.results, quota, updatedAt: meta?.updated_at || null, views,
+      user, profile, media: media.results, quota, updatedAt: meta?.updated_at || null, views, discordLogin: discordKeys(env),
     });
   }
   if (path === '/api/profile' && method === 'PUT') {
     const b = await readJson(req, 300e3);
     if (!b.profile || typeof b.profile !== 'object' || Array.isArray(b.profile) || b.profile.v !== 1) return err(400, 'Missing or invalid profile.');
     const profile = sanitizeProfile(b.profile, user.username, await ownedMedia(env, user.id), { drafts: true });
-    await env.DB.prepare('INSERT INTO profiles (user_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
-      .bind(user.id, JSON.stringify(profile), Date.now()).run();
+    await saveProfile(env, user, profile);
     return json({ profile });
   }
+  if ((m = path.match(/^\/api\/discord\/account\/(\d{15,22})$/)) && method === 'GET') return json(await discordPresence(ctx, parseDiscordId(m[1])));
   // ---- appearance backups ----
   if (path === '/api/snapshots' && method === 'GET') {
     const r = await env.DB.prepare('SELECT id, label, created_at FROM snapshots WHERE user_id = ? ORDER BY created_at DESC LIMIT 20').bind(user.id).all();

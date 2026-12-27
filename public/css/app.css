@@ -2,12 +2,12 @@
 :root, html[data-theme="light"] {
   color-scheme: light;
   --page-bg: #f5f6f8; --surface: #e9ecf0; --card-bg: #ffffff; --text-main: #1b2330; --text-muted: #566070; --line: #c5ccd6;
-  --accent: #2452c2; --accent-2: #1c429f; --on-accent: #ffffff; --danger: #c23434;
+  --accent: #1b2330; --accent-2: #3a4557; --on-accent: #ffffff; --danger: #c23434;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
   --page-bg: #171a20; --surface: #2c323d; --card-bg: #1d2129; --text-main: #e9ecf1; --text-muted: #a5aebc; --line: #465060;
-  --accent: #8aabff; --accent-2: #a6bfff; --on-accent: #101a33; --danger: #f08a80;
+  --accent: #ffffff; --accent-2: #dde1e8; --on-accent: #14171d; --danger: #f08a80;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -35,7 +35,7 @@ html[data-theme="light"] .theme-sun, html[data-theme="dark"] .theme-moon { displ
 
 .form-field { display: flex; flex-direction: column; gap: 8px; }
 .form-field label { color: var(--text-main); font-size: 14px; font-weight: 500; transition: color .3s; }
-.form-field input { width: 100%; padding: 13px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-bg); color: var(--text-main); font: inherit; font-size: 16px; line-height: 1.5; transition: border-color .3s, box-shadow .3s, background-color .3s; }
+.form-field input { width: 100%; padding: 13px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-bg); color: var(--text-main); font: inherit; font-size: 16px; line-height: 1.5; transition: border-color .3s, box-shadow .3s, background-color .3s; }
 .form-field input:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .form-field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
 .form-field.is-error input { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent); }
@@ -60,7 +60,7 @@ html[data-theme="light"] .theme-sun, html[data-theme="dark"] .theme-moon { displ
 .pw-eye .eye-shut, .pw-eye[aria-pressed="true"] .eye-open { display: none; }
 .pw-eye[aria-pressed="true"] .eye-shut { display: block; }
 
-.btn-submit { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 10px 28px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 500; cursor: pointer; transition: background .3s, color .3s, opacity .3s; }
+.btn-submit { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 10px 28px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 500; cursor: pointer; transition: background .3s, color .3s, opacity .3s; }
 .btn-submit:hover:not(:disabled) { background: var(--accent-2); border-color: var(--accent-2); }
 .btn-submit:disabled { opacity: .6; cursor: wait; }
 
