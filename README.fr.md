@@ -13,9 +13,7 @@ sans abonnement. Sans framework, sans compilation. Elle tourne sur l’offre gra
 
 ![Tableau de bord avec aperçu en direct](docs/dashboard.jpg)
 
-| | | |
-|---|---|---|
-| ![Carte avec badges Discord, playlist Spotify et tableau d’activité GitHub](docs/card-1.jpg) | ![Carte rose avec cadres de sakura](docs/card-2.jpg) | ![Carte façon terminal](docs/card-3.jpg) |
+![Carte avec badges Discord, playlist Spotify et tableau d’activité GitHub](docs/card-1.jpg)
 
 ## Créer votre carte de profil Discord (sans rien coder, environ 10 minutes)
 

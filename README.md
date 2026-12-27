@@ -13,9 +13,7 @@ No framework, no build step. It runs on Cloudflare's free plan, or locally with 
 
 ![Discord profile card dashboard with live preview](docs/dashboard.jpg)
 
-| | | |
-|---|---|---|
-| ![Discord profile card with badges, a Spotify playlist and a GitHub activity chart](docs/card-1.jpg) | ![Pink profile card with sakura frames](docs/card-2.jpg) | ![Terminal-style bio link card](docs/card-3.jpg) |
+![Discord profile card with badges, a Spotify playlist and a GitHub activity chart](docs/card-1.jpg)
 
 ## Create your Discord profile card (no coding, about 10 minutes)
 
