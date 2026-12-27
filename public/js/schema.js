@@ -137,6 +137,9 @@ export function pickRepos(list, gh) {
     .sort(gh.sort === 'recent' ? recent : (a, b) => b.stars - a.stars || recent(a, b)).slice(0, gh.max);
 }
 
+// IDs of all the track links found in a text, 300 at most.
+export const parseSpotifyTracks = (v) => [...new Set([...String(v || '').matchAll(/track[/:]([A-Za-z0-9]{22})(?![A-Za-z0-9])/g)].map((m) => m[1]))].slice(0, 300);
+
 // Discord. Steps of the badges with levels: months, gifts, hours, games or years.
 export const DISCORD_STEPS = {
   nitro: [1, 3, 6, 12, 24, 36, 60, 72], boost: [1, 2, 3, 6, 9, 12, 15, 18, 24], gift: [1, 2, 3, 6, 10, 20],
@@ -239,7 +242,7 @@ export function defaultProfile(username = '') {
     particles: { type: 'none', amount: 40, speed: 'normal', color: '', emoji: '✨' },
     cursor: { shape: 'system', emoji: '✦', fx: 'none', color: '#ffffff' },
     audio: { enabled: false, tracks: [], autoplay: true, volume: 0.6, loop: true, view: 'bar' },
-    spotify: { type: '', id: '', compact: false, view: 'list' },
+    spotify: { type: '', id: '', compact: false, view: 'list', tracks: [] }, // tracks: IDs pasted by the owner, when Spotify only gives the start of a playlist
     discord: { id: '', name: '', flags: 0, nitro: 0, tag: { text: '', guild: '', badge: '' }, tagOn: true, status: true, showAge: true, known: false, quest: false, orbs: false, levels: { nitro: 0, boost: 0, gift: 0, time: 0, variety: 0, stream: 0 } },
     crm: { icon: '', accent: '', bg: '' }, // the dashboard itself: icon, second colour and background ('' = original)
     github: { user: '', graph: true, repos: true, max: 4, sort: 'stars', forks: false, color: 'green', hidden: [] },
@@ -457,7 +460,7 @@ export function sanitizeProfile(input, username = '', owned = null, { drafts = f
         lyrics: str(t.lyrics, 8000), offset: int(t.offset, -15000, 15000, 0),
       })).filter((t) => t.media),
     },
-    spotify: { type: spOk ? spo.type : '', id: spOk ? spo.id : '', compact: bool(spo.compact, false), view: oneOf(spo.view, keys('spotifyView'), 'list') },
+    spotify: { type: spOk ? spo.type : '', id: spOk ? spo.id : '', compact: bool(spo.compact, false), view: oneOf(spo.view, keys('spotifyView'), 'list'), tracks: spOk ? parseSpotifyTracks(arr(spo.tracks, 300).map((t) => 'track:' + t).join(' ')) : [] },
     discord: cleanDiscord(obj(p.discord)),
     crm: { icon: m(obj(p.crm).icon), accent: color(obj(p.crm).accent, color(obj(p.crm).a, '')), bg: color(obj(p.crm).bg, '') }, // a: name used before 1.6
     github: {

@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { presence, serverTag, readAccount, loginUrl } from '../src/discord.js';
-import { sanitizeProfile, parseDiscordId, discordAge, DISCORD_STEPS } from '../public/js/schema.js';
+import { sanitizeProfile, parseSpotifyTracks, parseDiscordId, discordAge, DISCORD_STEPS } from '../public/js/schema.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(path.join(os.tmpdir(), 'card-discord-'));
@@ -102,4 +102,11 @@ test('Spotify: the whole playlist, or its 30 public tracks if the API refuses', 
   const all = (await get('/api/spotify/playlist/' + id)).json; assert.deepEqual([all.tracks.length, all.total, all.tracks.at(-1).title, new Set(all.tracks.map((t) => t.id)).size], [75, 75, 'Track 75', 75]);
   const no = 'R'.repeat(22); const few = (await get('/api/spotify/playlist/' + no, true)).json; assert.deepEqual([few.source, few.refused, few.tracks.length, few.total], ['pages', 403, 30, 35]);
   assert.equal((await get('/api/me', true)).json.profile.spotify.view, 'vinyl');
+  // tracks pasted by the owner
+  const ids = Array.from({ length: 35 }, (_, i) => String(i + 1).padStart(22, 'T')); const text = ids.map((x) => `https://open.spotify.com/track/${x}`).join('\n');
+  assert.deepEqual(parseSpotifyTracks(text + '\n' + text + ' spotify:track:court'), ids);
+  assert.equal((await get('/api/spotify/tracks?ids=' + ids[34])).status, 404); assert.equal((await get('/api/spotify/tracks?ids=../x', true)).status, 400); assert.equal((await get('/api/spotify/tracks?ids=' + ids.slice(0, 31), true)).status, 400);
+  await edit((p) => { p.spotify = { type: 'playlist', id: no, tracks: ids }; }); assert.deepEqual((await get('/api/public/' + who)).json.profile.spotify.tracks, ids);
+  const rest = (await get('/api/spotify/tracks?ids=' + ids.slice(30))).json; assert.deepEqual(rest.tracks.map((x) => x.title), ['Track 31', 'Track 32', 'Track 33', 'Track 34', 'Track 35']);
+  assert.equal((await get('/api/spotify/tracks?ids=' + 'X'.repeat(22))).status, 404);
 });

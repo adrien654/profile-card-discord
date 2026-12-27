@@ -261,7 +261,7 @@ function publicProfile(p) {
     bio: shown('bio') ? p.bio : '',
     badges: shown('badges') ? p.badges : [],
     links: shown('links') || sections.some((s) => s.type === 'links') ? p.links : [],
-    spotify: shown('spotify') ? p.spotify : { ...p.spotify, type: '', id: '' },
+    spotify: shown('spotify') ? p.spotify : { ...p.spotify, type: '', id: '', tracks: [] },
     discord: publicDiscord(p.discord, shown('discord')),
     github: { ...p.github, hidden: [], user: shown('github') || sections.some((s) => s.type === 'github') ? p.github.user : '' },
     audio: p.audio.enabled ? p.audio : { ...p.audio, tracks: [] },
@@ -533,7 +533,7 @@ async function spotifyToken(env) {
 }
 async function spGet(env, p) {
   const r = await fetch('https://api.spotify.com/v1' + p, { headers: { authorization: 'Bearer ' + await spotifyToken(env) } });
-  if (!r.ok) throw Object.assign(new Error('api'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(String((await r.json().catch(() => null))?.error?.message || '').slice(0, 160)), { status: r.status });
   return r.json();
 }
 const spTrack = (t, fallbackImg = '') => (t && t.id && t.type !== 'episode' ? {
@@ -566,24 +566,40 @@ async function spMeta(p) {
   return { all, one: (k) => all(k)[0] || '' };
 }
 const spMetaImage = (m) => { const u = m.one('og:image'); return SP_IMG.test(u) ? u : ''; };
+const spPageTracks = async (ids, page) => (await Promise.all(ids.map(async (tid) => {
+  try {
+    const m = page || await spMeta('track/' + tid);
+    const title = m.one('og:title');
+    if (!title) return null;
+    return {
+      id: tid, title: title.slice(0, 120), artists: (m.one('music:musician_description') || m.one('og:description').split(' · ')[0]).slice(0, 120),
+      // 640 px cover → the 300 px version of the same picture (same id, other size prefix)
+      image: spMetaImage(m).replace('/ab67616d0000b273', '/ab67616d00001e02'), duration: Number(m.one('music:duration')) || 0,
+    };
+  } catch { return null; }
+}))).filter(Boolean);
 async function spotifyFromPages(type, id) {
   const page = await spMeta(`${type}/${id}`);
   const ids = type === 'track' ? [id] : page.all('music:song').map((u) => /\/track\/([A-Za-z0-9]{22})$/.exec(u)?.[1]).filter(Boolean).slice(0, SP_PAGE_TRACKS);
-  const tracks = (await Promise.all(ids.map(async (tid) => {
-    try {
-      const m = tid === id ? page : await spMeta('track/' + tid);
-      const title = m.one('og:title');
-      if (!title) return null;
-      return {
-        id: tid, title: title.slice(0, 120), artists: (m.one('music:musician_description') || m.one('og:description').split(' · ')[0]).slice(0, 120),
-        // 640 px cover → the 300 px version of the same picture (same id, other size prefix)
-        image: spMetaImage(m).replace('/ab67616d0000b273', '/ab67616d00001e02'), duration: Number(m.one('music:duration')) || 0,
-      };
-    } catch { return null; }
-  }))).filter(Boolean);
+  const tracks = await spPageTracks(ids, type === 'track' ? page : null);
   if (!tracks.length) throw Object.assign(new Error('page'), { status: 0 });
   const total = Number(/(\d+) (?:items|songs)/.exec(page.one('og:description'))?.[1]) || tracks.length;
   return { name: page.one('og:title'), image: spMetaImage(page), url: `https://open.spotify.com/${type}/${id}`, tracks, total: Math.max(total, tracks.length), source: 'pages', partial: tracks.length < ids.length };
+}
+// Tracks pasted by the owner: their details come from the public page of each one, 30 at a time.
+async function spotifyTracks(req, env, url, ctx) {
+  const ids = [...new Set((url.searchParams.get('ids') || '').split(','))];
+  if (ids.length > SP_PAGE_TRACKS || !ids.every((x) => /^[A-Za-z0-9]{22}$/.test(x))) return err(400, 'This content is not shown on this card.');
+  const saved = publicProfile(await loadProfile(env, await getOwner(env))).spotify.tracks;
+  if (!ids.every((x) => saved.includes(x)) && !(await getUser(req, env, url))) return err(404, 'This content is not shown on this card.');
+  const cache = globalThis.caches?.default; const key = `https://cache.invalid/spotify/tracks/v1/${await sha256(ids.join())}`;
+  const hit = cache && await cache.match(key);
+  if (hit) return json(await hit.json());
+  if (await limited(env, 'sp:' + clientIp(req), 30, 600e3)) return err(429, 'Too many requests. Try again later.');
+  const tracks = await spPageTracks(ids);
+  if (!tracks.length) return err(502, 'Spotify is not answering right now.');
+  if (cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify({ tracks }), { headers: { 'cache-control': `public, max-age=${tracks.length < ids.length ? 300 : 604800}` } })));
+  return json({ tracks });
 }
 async function spotifyList(req, env, url, ctx, type, id) {
   const owner = await getOwner(env);
@@ -593,16 +609,16 @@ async function spotifyList(req, env, url, ctx, type, id) {
     if (!me) return err(404, 'Content not shown on this card.');
   }
   const cache = globalThis.caches?.default;
-  const key = new Request(`https://cache.invalid/spotify/v4/${type}/${id}`);
+  const key = new Request(`https://cache.invalid/spotify/v5/${type}/${id}`);
   const hit = cache && await cache.match(key);
   if (hit) return new Response(hit.body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
   if (await limited(env, 'sp:' + clientIp(req), 30, 600e3)) return err(429, 'Too many requests. Try again later.');
   const keyed = !!(env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET);
   try {
     let out;
-    let refused = 0;
-    try { out = keyed ? await spotifyFromApi(env, type, id) : null; } catch (e) { refused = e.status || -1; console.warn('spotify api', e.message, e.status); }
-    if (!out?.tracks.length) out = { ...await spotifyFromPages(type, id), refused };
+    let refused = 0; let why = '';
+    try { out = keyed ? await spotifyFromApi(env, type, id) : null; } catch (e) { refused = e.status || -1; why = e.status ? e.message : ''; console.warn('spotify api', e.message, e.status); }
+    if (!out?.tracks.length) out = { ...await spotifyFromPages(type, id), refused, why };
     out.name = String(out.name || '').slice(0, 120);
     out.total = Math.max(out.total || 0, out.tracks.length);
     out.tracks = out.tracks.slice(0, SP_MAX);
@@ -616,7 +632,6 @@ async function spotifyList(req, env, url, ctx, type, id) {
 async function spotifyFromApi(env, type, id) {
   let out;
   if (type === 'playlist') {
-    const pl = await spGet(env, `/playlists/${id}?market=FR`);
     // Every track, 50 at a time.
     const rows = []; let total = 0;
     do {
@@ -625,7 +640,9 @@ async function spotifyFromApi(env, type, id) {
       if (!page.items?.length) break;
       rows.push(...page.items);
     } while (rows.length < total);
-    out = { name: pl.name, image: spImage(pl.images, 300), url: `https://open.spotify.com/playlist/${id}`, tracks: rows.map((e) => spTrack(e.item || e.track)).filter(Boolean) };
+    // The name and the cover come from the API, or from the public page if the API only gives the tracks.
+    const pl = await spGet(env, `/playlists/${id}?market=FR`).catch(() => null); const page = pl?.name ? null : await spMeta('playlist/' + id).catch(() => null);
+    out = { name: pl?.name || page?.one('og:title') || 'Spotify', image: spImage(pl?.images, 300) || (page ? spMetaImage(page) : ''), url: `https://open.spotify.com/playlist/${id}`, tracks: rows.map((e) => spTrack(e.item || e.track)).filter(Boolean) };
   } else if (type === 'album') {
     const al = await spGet(env, `/albums/${id}?market=FR`);
     const img = spImage(al.images, 160);
@@ -805,6 +822,7 @@ async function api(req, env, url, ctx) {
   if ((m = path.match(/^\/api\/spotify\/(playlist|album|track|artist)\/([A-Za-z0-9]{22})$/)) && method === 'GET') {
     return spotifyList(req, env, url, ctx, m[1], m[2]);
   }
+  if (path === '/api/spotify/tracks' && method === 'GET') return spotifyTracks(req, env, url, ctx);
   if ((m = path.match(/^\/api\/github\/([A-Za-z0-9-]{1,39})$/)) && method === 'GET') return githubInfo(req, env, url, ctx, m[1]);
 
   if (path === '/api/discord' && method === 'GET') return discordInfo(req, env, url, ctx);

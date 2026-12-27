@@ -15,15 +15,24 @@ const LOGO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="curr
 // Answers kept for the page's lifetime: the dashboard preview redraws the card at every change.
 const memo = new Map();
 function loadList(sp) {
-  const k = `${sp.type}/${sp.id}`;
+  const at = `${sp.type}/${sp.id}`; const k = at + sp.tracks.join();
   if (!memo.has(k)) {
-    memo.set(k, fetch(`/api/spotify/${k}`).then(async (r) => {
+    memo.set(k, fetch(`/api/spotify/${at}`).then(async (r) => {
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.tracks?.length) throw new Error('spotify');
-      return j;
+      return sp.tracks.length ? pasted(j, sp.tracks) : j;
     }).catch((e) => { memo.delete(k); throw e; }));
   }
   return memo.get(k);
+}
+
+// The tracks pasted by the owner, in their order: only those missing from Spotify's answer are asked for, 30 at a time.
+async function pasted(j, ids) {
+  const known = new Map(j.tracks.map((t) => [t.id, t])); const rest = ids.filter((id) => !known.has(id)); const parts = [];
+  for (let i = 0; i < rest.length; i += 30) parts.push(rest.slice(i, i + 30).join());
+  const got = await Promise.all(parts.map((p) => fetch('/api/spotify/tracks?ids=' + p).then((r) => (r.ok ? r.json() : { tracks: [] })).catch(() => ({ tracks: [] }))));
+  got.forEach((g) => g.tracks.forEach((t) => known.set(t.id, t)));
+  return { ...j, tracks: ids.map((id) => known.get(id)).filter(Boolean), total: ids.length };
 }
 
 export function embedHtml(sp) {

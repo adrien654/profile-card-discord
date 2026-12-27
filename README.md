@@ -174,7 +174,9 @@ npx wrangler secret put SPOTIFY_CLIENT_ID
 npx wrangler secret put SPOTIFY_CLIENT_SECRET
 ```
 
-If neither works, the card shows Spotify's official player. You can also choose that player yourself: it always has every track.
+If neither works, the card shows Spotify's official player. You can also choose that player yourself: it always has every track. To keep the
+list, the record or the cover with a longer playlist, paste all its tracks in **Music**: in Spotify on a computer, click a track, press
+Ctrl+A then Ctrl+C.
 
 ### Optional: GitHub
 

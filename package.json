@@ -15,7 +15,7 @@
   "engines": {
     "node": ">=22.13"
   },
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Free, open-source, self-hosted profile card for Discord and bio links, with animated 3D frames, effects, music and a no-code dashboard in 15 languages.",
   "license": "GPL-3.0-only",
   "cloudflare": {

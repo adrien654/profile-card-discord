@@ -1,4 +1,4 @@
-import { OPTIONS, FONTS, FONT_NAMES, GRADIENTS, BADGES, CARD_ITEMS, SECTION_TYPES, rid, safeUrl, fontUrl, parseSpotify, parseGithub, parseDiscordId, DISCORD_STEPS, defaultProfile, sanitizeProfile } from './schema.js';
+import { OPTIONS, FONTS, FONT_NAMES, GRADIENTS, BADGES, CARD_ITEMS, SECTION_TYPES, rid, safeUrl, fontUrl, parseSpotify, parseSpotifyTracks, parseGithub, parseDiscordId, DISCORD_STEPS, defaultProfile, sanitizeProfile } from './schema.js';
 import { APPS, LINK_ICONS, BADGE_ICONS, UI, svg } from './icons.js';
 import { loadGithub } from './github.js';
 import { discordBadges, stepText } from './discord.js';
@@ -524,6 +524,7 @@ function spotifyGroup() {
       ${sp.id ? `<button type="button" class="btn btn-danger" data-act="spotify-clear">${svg(UI.trash)}Remove</button>` : ''}</div>
     <p class="sub hint" data-spotify-status>${esc(spotifyStatus())}</p>
     ${sp.id ? '<p class="notice" data-sp-api>Checking the Spotify list…</p>' : ''}
+    <div data-sp-all ${sp.tracks.length ? '' : 'hidden'}>${field('All the tracks', '<textarea class="textarea" data-sp-tracks rows="2" placeholder="https://open.spotify.com/track/…" spellcheck="false"></textarea>', 'In Spotify on a computer: click a track of the playlist, press Ctrl+A then Ctrl+C, and paste here.')}</div>
     ${opt('Display', 'spotify.view', 'spotifyView')}
     ${sp.view === 'list' || sp.view === 'official' ? toggle('spotify.compact', 'Very compact') : ''}
     <p class="hint">Visitors signed in to Spotify hear the whole track, others an excerpt.</p></div>`;
@@ -842,7 +843,9 @@ async function checkSpotifyApi() {
   const res = await spApi.get(key);
   const el = box();
   if (!el) return;
-  if (res.ok && res.j.source === 'pages' && res.j.tracks.length < res.j.total) { el.className = 'notice warn'; el.textContent = `Spotify only gives ${res.j.tracks.length} of ${res.j.total} tracks. To show them all, choose “Spotify’s official player” in Display.`; return; }
+  // Tracks pasted by the owner: the whole list is known.
+  if (res.ok && S.profile.spotify.tracks.length) res.j = { ...res.j, source: 'pasted', tracks: S.profile.spotify.tracks };
+  if (res.ok && res.j.source === 'pages' && res.j.tracks.length < res.j.total) { el.className = 'notice warn'; el.textContent = `Spotify only gives ${res.j.tracks.length} of ${res.j.total} tracks. Paste them all below, or choose “Spotify’s official player” in Display.`; $('panel').querySelector('[data-sp-all]').hidden = false; return; }
   if (res.ok && res.j.tracks?.length) { el.hidden = true; const st = $('panel').querySelector('[data-spotify-status]'); if (st && !st.textContent) st.textContent = `Tracks: ${res.j.tracks.length}`; return; }
   spApi.delete(key);
   el.className = 'notice warn';
@@ -1010,12 +1013,18 @@ panel.addEventListener('input', (e) => {
     changed();
     return;
   }
+  if (t.dataset.spTracks !== undefined) {
+    const ids = parseSpotifyTracks(t.value);
+    if (ids.length) { S.profile.spotify.tracks = ids; changed({ rerender: true }); } else if (t.value.trim()) toast('No track link found.', true);
+    return;
+  }
   if (t.dataset.spotify !== undefined) {
     const v = t.value.trim();
     const sp = parseSpotify(v);
     const st = panel.querySelector('[data-spotify-status]');
     if (sp) {
       const was = S.profile.spotify.id;
+      if (was !== sp.id) S.profile.spotify.tracks = [];
       Object.assign(S.profile.spotify, sp);
       const item = S.profile.card.items.find((i) => i.k === 'spotify');
       if (item) item.on = true;
@@ -1230,7 +1239,7 @@ panel.addEventListener('click', async (e) => {
       changed({ rerender: true });
       return;
     }
-    case 'spotify-clear': Object.assign(p.spotify, { type: '', id: '' }); changed({ rerender: true }); return;
+    case 'spotify-clear': Object.assign(p.spotify, { type: '', id: '', tracks: [] }); changed({ rerender: true }); return;
     case 'dc-login':
       clearTimeout(saveTimer); if ($('save-state').dataset.s !== 'ok') await save(); // nothing typed is lost by leaving the page
       location.href = '/api/discord/login'; return;
