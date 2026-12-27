@@ -320,8 +320,8 @@ export function startMotion(root, wrap, mode, sig) {
     } else if (mode === 'tilt') {
       s.thx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2 + 160)));
       s.thy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2 + 160)));
-      // Over the Spotify list the card lies flat (covers and text stay sharp) but the reflection keeps following the mouse.
-      const flat = e.target.closest?.('.pf-sp, .pf-spotify');
+      // Over the Spotify and GitHub lists the card lies flat (covers and text stay sharp) but the reflection keeps following the mouse.
+      const flat = e.target.closest?.('.pf-sp, .pf-spotify, .pf-gh');
       s.tx = flat ? 0 : s.thx; s.ty = flat ? 0 : s.thy;
     } else if (mode === 'magnet') {
       const pad = 90;

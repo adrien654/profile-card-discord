@@ -1,5 +1,6 @@
-import { OPTIONS, FONTS, FONT_NAMES, GRADIENTS, BADGES, CARD_ITEMS, SECTION_TYPES, rid, safeUrl, fontUrl, parseSpotify, defaultProfile, sanitizeProfile } from './schema.js';
+import { OPTIONS, FONTS, FONT_NAMES, GRADIENTS, BADGES, CARD_ITEMS, SECTION_TYPES, rid, safeUrl, fontUrl, parseSpotify, parseGithub, defaultProfile, sanitizeProfile } from './schema.js';
 import { APPS, LINK_ICONS, BADGE_ICONS, UI, svg } from './icons.js';
+import { loadGithub } from './github.js';
 import { TEMPLATES, applyTemplate, ownBackground } from './templates.js';
 import { animateTitle } from './tabtitle.js';
 import { PARTICLE_COLORS } from './particles.js';
@@ -15,7 +16,7 @@ const S = { user: null, profile: null, media: [], quota: null, panel: 'overview'
 // Apparence: one page per layer of the page, from the back (fond) to the front (curseur, onglet).
 const PANELS = [
   ['overview', 'Overview', UI.home, 'General'], ['templates', 'Templates and backups', UI.layers, 'General'],
-  ['profile', 'Identity', UI.user, 'Content'], ['frames', 'Frames', BADGE_ICONS.art, 'Content'], ['links', 'Links', LINK_ICONS.link, 'Content'], ['music', 'Music', LINK_ICONS.music, 'Content'],
+  ['profile', 'Identity', UI.user, 'Content'], ['frames', 'Frames', BADGE_ICONS.art, 'Content'], ['links', 'Links', LINK_ICONS.link, 'Content'], ['github', 'GitHub', APPS.github, 'Content'], ['music', 'Music', LINK_ICONS.music, 'Content'],
   ['page', 'Layout', UI.page, 'Content'], ['media', 'Media', UI.image, 'Content'],
   ['intro', 'Welcome screen', UI.door, 'Look'], ['background', 'Background and particles', UI.drop, 'Look'], ['card', 'Card style', UI.card, 'Look'],
   ['motion', 'Card animations', UI.wave, 'Look'], ['effects', 'Effects', LINK_ICONS.sparkle, 'Look'], ['cursor', 'Cursor', UI.pointer, 'Look'], ['tab', 'Browser tab', UI.external, 'Look'],
@@ -528,6 +529,63 @@ P.music = () => {
     ${a.enabled && !a.tracks.some((t) => t.media) ? '<p class="notice warn">Music is on but no track has a file: the player stays hidden.</p>' : ''}</div>`;
 };
 
+// ---------------- GitHub ----------------
+S.gh = null; // { user, data } once read, { user, error } otherwise
+P.github = () => {
+  const g = S.profile.github;
+  const intro = '<h1>GitHub</h1><p class="hint">Your public projects and your activity chart, updated on their own.</p>';
+  if (!g.user) {
+    return `${intro}<div class="group"><h2>Link an account</h2>
+      <form class="pw-form" data-gh-link>${field('User name or profile address', '<input class="input" name="user" maxlength="200" placeholder="https://github.com/…" spellcheck="false" autocomplete="off" autocapitalize="none" required>', 'Only public information is read: no password, no permission.')}
+      <div><button class="btn btn-sm btn-primary" type="submit">Link the account</button></div></form></div>`;
+  }
+  const now = S.gh?.user === g.user ? S.gh : null; const d = now?.data;
+  const at = S.profile.card.items.findIndex((i) => i.k === 'github');
+  const list = (d?.repos || []).filter((r) => g.forks || !r.fork);
+  const status = now?.error ? [now.error] : !d ? ['Reading the GitHub account…'] : [ // one text per span: each is translated on its own
+    d.repos ? `Public projects: ${d.repos.length}${d.repos.length < 100 ? '' : '+'}.` : 'Projects are unavailable for now.',
+    d.graph ? `Contributions in one year: ${nf(d.graph.total)}.` : 'Activity chart unavailable.'];
+  return `${intro}<div class="group"><h2>Linked account</h2>
+    <div class="row" style="align-items:center"><a href="https://github.com/${esc(g.user)}" target="_blank" rel="noopener noreferrer" style="flex:1" translate="no"><strong>${esc(g.user)}</strong></a>
+      <button type="button" class="btn btn-sm btn-danger" data-act="gh-clear">${svg(UI.trash)}Unlink</button></div>
+    <p class="notice${now?.error ? ' warn' : ''}">${status.map((t) => `<span>${esc(t)}</span>`).join(' ')}</p>
+    ${d?.pinned ? '<p class="notice warn">GitHub limits requests: only the projects featured on your profile are read. The GITHUB_TOKEN secret on the server lifts this limit.</p>' : ''}</div>
+  <div class="group"><h2>Placement</h2>${toggle(`card.items.${at}.on`, 'On the card', 'Its position is set in Layout, Card order.')}
+    <p class="hint">On a long page, you can also add a wider GitHub block.</p><div><button type="button" class="btn btn-sm" data-goto="page">Open the layout</button></div></div>
+  <div class="group"><h2>Activity chart</h2>${toggle('github.graph', 'Show the activity chart', 'To count your private projects too, turn on “Private contributions” on your GitHub profile.')}
+    ${g.graph ? tiles('github.color', OPTIONS.githubColor) : ''}</div>
+  <div class="group"><h2>Projects</h2>${toggle('github.repos', 'Show projects')}
+    ${g.repos ? `${field('Number of projects', range('github.max', 1, 12))}${tiles('github.sort', OPTIONS.githubSort)}${toggle('github.forks', 'Include forks')}
+    ${list.length ? `<div class="field"><span>Choose the projects</span><p class="hint">Click a project to hide it or bring it back.</p><div class="chips">${list.map((r) => `<button type="button" class="chip" translate="no" data-act="gh-hide" data-name="${esc(r.name)}" aria-pressed="${!g.hidden.includes(r.name)}">${esc(r.name)}</button>`).join('')}</div></div>` : ''}` : ''}</div>`;
+};
+async function readGithub() {
+  const { user } = S.profile.github;
+  if (!user || (S.gh?.user === user && S.gh.data)) return;
+  let next;
+  try { next = { user, data: await loadGithub(user, true).ready }; } catch (e) { next = { user, error: e.status ? e.message : 'Server unreachable. Check your connection.' }; }
+  if (S.profile.github.user !== user || (S.gh?.user === user && S.gh.error === next.error && !next.data)) return;
+  S.gh = next;
+  if (S.panel === 'github') renderPanel();
+}
+document.addEventListener('submit', async (e) => {
+  const f = e.target.closest('[data-gh-link]');
+  if (!f) return;
+  e.preventDefault();
+  const user = parseGithub(new FormData(f).get('user'));
+  if (!user) { toast('GitHub user name not recognised.', true); return; }
+  const btn = f.querySelector('[type="submit"]');
+  btn.disabled = true;
+  try {
+    const data = await loadGithub(user, true).ready;
+    S.gh = { user, data };
+    Object.assign(S.profile.github, { user, hidden: [] });
+    const item = S.profile.card.items.find((i) => i.k === 'github');
+    if (item) item.on = true;
+    changed({ rerender: true });
+    toast('GitHub account linked.');
+  } catch (x) { toast(x.status ? x.message : 'Server unreachable. Check your connection.', true); btn.disabled = false; }
+});
+
 // section editors
 function subList(path, items, rowFn, addLabel, max) {
   return `<div class="list" data-sortable="${path}">${items.map((it, i) => `<div class="item" data-i="${i}"><div class="item-head">${handle()}<span class="grow">${i + 1}</span>${moveBtns(path, i, items.length)}${delBtn(path, i)}</div>${rowFn(it, i)}</div>`).join('')}</div>
@@ -539,6 +597,7 @@ function sectionEditor(s, si) {
   switch (s.type) {
     case 'about': return field('Text content', area(`${base}.text`, 'rows="6" maxlength="2000"'), 'Leave an empty line between two paragraphs.');
     case 'links': return `${tiles(`${base}.style`, [['list', 'List'], ['grid', 'Grid']])}<p class="hint">Shows the links from the Links page, larger.</p>`;
+    case 'github': return `<p class="hint">Shows the projects and activity chart of the account linked on the GitHub page.</p><div><button type="button" class="btn btn-sm" data-goto="github">GitHub settings</button></div>`;
     case 'music': return '<p class="hint">Shows your tracks and their synced lyrics (Music page).</p>';
     case 'gallery': return `<div class="list" data-sortable="${base}.items">${d.items.map((it, i) => `<div class="item" data-i="${i}"><div class="item-head">${handle()}<span class="lead">${thumb(it.media)}</span>
         <span class="grow">${esc(it.caption || 'No caption')}</span>${moveBtns(`${base}.items`, i, d.items.length)}${delBtn(`${base}.items`, i)}</div>
@@ -663,6 +722,7 @@ function renderPanel() {
   el.innerHTML = P[S.panel]();
   el.scrollTo({ top: y, behavior: 'instant' });
   if (S.panel === 'music') checkSpotifyApi();
+  if (S.panel === 'github') readGithub();
   $('panel').querySelectorAll('.lang-select').forEach(langSelect);
   tabDemo();
 }
@@ -737,7 +797,7 @@ $('nav').addEventListener('click', (e) => {
 const SYNONYMS = [
   ['favicon icon tab', 'tab'], ['nickname username animation status pronouns clock', 'profile'], ['glass liquid transparency tint opacity width radius banner', 'card'],
   ['wallpaper video image pattern', 'background'], ['snow rain stars sakura petals', 'background'],
-  ['spotify playlist sound audio', 'music'], ['discord github steam social', 'links'], ['order position hide', 'page'],
+  ['spotify playlist sound audio', 'music'], ['discord steam social', 'links'], ['github projects repositories repos activity contributions', 'github'], ['order position hide', 'page'],
   ['password sign out language', 'account'], ['theme restore backup', 'templates'], ['mouse pointer', 'cursor'],
   ['intro logo click enter', 'intro'], ['tilt reveal', 'motion'], ['decoration photo avatar pfp border frame', 'frames'],
   ['border shine aurora click smooth performance lag', 'effects'], ['css export import json reset language', 'advanced'],
@@ -890,11 +950,11 @@ panel.addEventListener('input', (e) => {
     if (sub) sub.textContent = v ? (safeUrl(v) || 'Invalid address: this link stays hidden until it is fixed.') : 'Add an address to publish this link.';
   }
   // Toggles that reveal other controls need a re-render.
-  changed({ rerender: t.type === 'checkbox' && /^(intro\.enabled|audio\.enabled|layout\.|details\.clock)/.test(path) });
+  changed({ rerender: t.type === 'checkbox' && /^(intro\.enabled|audio\.enabled|layout\.|github\.|details\.clock)/.test(path) });
 });
 
 const newSectionData = (type) => ({
-  about: { text: '' }, links: { style: 'list' }, gallery: { items: [] }, music: {}, skills: { items: [{ name: '', level: 60 }] },
+  about: { text: '' }, links: { style: 'list' }, gallery: { items: [] }, music: {}, github: {}, skills: { items: [{ name: '', level: 60 }] },
   projects: { items: [{ title: '', desc: '', url: '', media: '' }] }, faq: { items: [{ q: '', a: '' }] }, contact: { items: [{ label: '', value: '', url: '' }] },
   poll: { question: '', options: ['', ''], ids: [0, 1] }, quiz: { questions: [{ q: '', options: ['', ''], answer: 0 }] },
 }[type]);
@@ -1064,6 +1124,12 @@ panel.addEventListener('click', async (e) => {
       return;
     }
     case 'spotify-clear': p.spotify = { type: '', id: '', compact: p.spotify.compact }; changed({ rerender: true }); return;
+    case 'gh-clear': p.github.user = ''; p.github.hidden = []; changed({ rerender: true }); return;
+    case 'gh-hide': {
+      const { hidden } = p.github; const at = hidden.indexOf(b.dataset.name);
+      if (at < 0) hidden.push(b.dataset.name); else hidden.splice(at, 1);
+      changed({ rerender: true }); return;
+    }
     case 'export': {
       const url = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }));
       Object.assign(document.createElement('a'), { href: url, download: 'card-settings.json' }).click();

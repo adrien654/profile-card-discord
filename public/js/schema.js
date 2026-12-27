@@ -70,6 +70,8 @@ export const OPTIONS = {
   fxOverlay: [['none', 'None'], ['aurora', 'Northern lights'], ['rays', 'Light rays'], ['orbs', 'Floating orbs'], ['grain', 'Film grain'], ['scanlines', 'CRT screen'], ['fog', 'Mist']],
   fxClick: [['none', 'None'], ['ripple', 'Ripple'], ['shock', 'Shockwave'], ['hearts', 'Hearts'], ['petals', 'Petals'], ['stars', 'Stars'], ['notes', 'Music notes'], ['confetti', 'Confetti'], ['emoji', 'Emoji of your choice']],
   fxCovers: [['none', 'Plain'], ['zoom', 'Zoom on hover'], ['vinyl', 'Spinning vinyl'], ['eq', 'Equaliser while playing'], ['tilt', 'Tilt on hover']],
+  githubSort: [['stars', 'Most stars'], ['recent', 'Most recent']],
+  githubColor: [['green', 'GitHub green'], ['accent', 'Accent colour']],
   quality: [['auto', 'Automatic'], ['high', 'Maximum quality'], ['light', 'Lightweight']],
   tabAnim: [['none', 'Still'], ['typing', 'Typewriter'], ['scroll', 'Scrolling'], ['blink', 'Blinking'], ['bounce', 'Jumping letter'], ['spinner', 'Small animated circle'], ['sparkle', 'Stars']],
   tabSpeed: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']],
@@ -108,7 +110,7 @@ export const GRADIENTS = {
   matrix: ['#000000', '#0bd16a'],
 };
 
-export const CARD_ITEMS = [['avatar', 'Avatar'], ['name', 'Name'], ['status', 'Status'], ['details', 'Pronouns, location and time'], ['badges', 'Badges'], ['bio', 'Bio'], ['links', 'Links'], ['player', 'Audio player'], ['spotify', 'Spotify'], ['views', 'Number of views']];
+export const CARD_ITEMS = [['avatar', 'Avatar'], ['name', 'Name'], ['status', 'Status'], ['details', 'Pronouns, location and time'], ['badges', 'Badges'], ['bio', 'Bio'], ['links', 'Links'], ['player', 'Audio player'], ['spotify', 'Spotify'], ['github', 'GitHub'], ['views', 'Number of views']];
 
 // Spotify embed: only a content type and its 22-character ID are kept, never the pasted HTML.
 // Accepts the embed <iframe> code, an open.spotify.com link or a spotify: URI.
@@ -120,6 +122,19 @@ export function parseSpotify(input) {
   return m ? { type: m[1], id: m[2] } : null;
 }
 export const spotifyEmbedUrl = (sp) => `https://open.spotify.com/embed/${sp.type}/${sp.id}?utm_source=generator&theme=0`;
+
+// GitHub: a user name, "@name" or the address of the profile. Returns the user name, or ''.
+export function parseGithub(input) {
+  const s = String(input || '').trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
+  return /^[a-z0-9][a-z0-9-]{0,38}$/i.test(s) ? s : '';
+}
+// The repositories shown on the card, chosen from all those of the account.
+export function pickRepos(list, gh) {
+  const recent = (a, b) => b.at.localeCompare(a.at);
+  return list.filter((r) => (gh.forks || !r.fork) && !gh.hidden.includes(r.name))
+    .sort(gh.sort === 'recent' ? recent : (a, b) => b.stars - a.stars || recent(a, b)).slice(0, gh.max);
+}
+
 // Items hidden until the owner turns them on.
 const ITEM_OFF = new Set(['views']);
 
@@ -133,7 +148,7 @@ export const BADGES = [
 
 export const SECTION_TYPES = [
   ['about', 'About'], ['links', 'Links'], ['gallery', 'Gallery'], ['music', 'Music'], ['skills', 'Skills'],
-  ['projects', 'Projects'], ['faq', 'FAQ'], ['contact', 'Contact'], ['poll', 'Poll'], ['quiz', 'Quiz'],
+  ['projects', 'Projects'], ['github', 'GitHub'], ['faq', 'FAQ'], ['contact', 'Contact'], ['poll', 'Poll'], ['quiz', 'Quiz'],
 ];
 
 export const MEDIA_RE = /^[a-z0-9]{20}\.(png|jpg|webp|gif|mp3|ogg|wav|m4a|mp4|webm)$/;
@@ -212,6 +227,7 @@ export function defaultProfile(username = '') {
     cursor: { shape: 'system', emoji: '✦', fx: 'none', color: '#ffffff' },
     audio: { enabled: false, tracks: [], autoplay: true, volume: 0.6, loop: true },
     spotify: { type: '', id: '', compact: false },
+    github: { user: '', graph: true, repos: true, max: 4, sort: 'stars', forks: false, color: 'green', hidden: [] },
     layout: { mode: 'card', hint: true },
     sections: [],
   };
@@ -272,10 +288,11 @@ export function sanitizeProfile(input, username = '', owned = null, { drafts = f
   const items = arr(card.items, 20).map(obj)
     .filter((i) => CARD_ITEMS.some(([k]) => k === i.k) && !seen.has(i.k) && seen.add(i.k))
     .map((i) => ({ k: i.k, on: bool(i.on, true) }));
-  for (const [k] of CARD_ITEMS) if (!seen.has(k)) items.push({ k, on: !ITEM_OFF.has(k) });
+  // Items added since the card was saved go at the end, but above the view counter when it closes the card.
+  for (const [k] of CARD_ITEMS) if (!seen.has(k)) items.splice(k !== 'views' && items.at(-1)?.k === 'views' ? -1 : items.length, 0, { k, on: !ITEM_OFF.has(k) });
 
   const bg = obj(p.bg); const intro = obj(p.intro); const cur = obj(p.cursor);
-  const audio = obj(p.audio); const layout = obj(p.layout); const spo = obj(p.spotify);
+  const audio = obj(p.audio); const layout = obj(p.layout); const spo = obj(p.spotify); const gh = obj(p.github);
   const spOk = SPOTIFY_TYPES.includes(spo.type) && typeof spo.id === 'string' && /^[A-Za-z0-9]{22}$/.test(spo.id);
   const badgeKeys = BADGES.map((b) => b[0]);
 
@@ -411,6 +428,11 @@ export function sanitizeProfile(input, username = '', owned = null, { drafts = f
       })).filter((t) => t.media),
     },
     spotify: { type: spOk ? spo.type : '', id: spOk ? spo.id : '', compact: bool(spo.compact, false) },
+    github: {
+      user: parseGithub(gh.user), graph: bool(gh.graph, true), repos: bool(gh.repos, true), max: int(gh.max, 1, 12, D.github.max),
+      sort: oneOf(gh.sort, keys('githubSort'), D.github.sort), forks: bool(gh.forks, false), color: oneOf(gh.color, keys('githubColor'), D.github.color),
+      hidden: arr(gh.hidden, 100).filter((n) => typeof n === 'string' && /^[\w.-]{1,100}$/.test(n)),
+    },
     layout: { mode: oneOf(layout.mode, keys('layoutMode'), D.layout.mode), hint: bool(layout.hint, true) },
     sections: arr(p.sections, 20).map(obj).filter((s) => SECTION_TYPES.some(([t]) => t === s.type)).map((s) => ({
       id: sid(s.id), type: s.type, title: line(s.title, 60), on: bool(s.on, true), data: cleanSectionData(s.type, s.data, m, link, drafts),

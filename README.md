@@ -90,8 +90,11 @@ A card started this way is only visible on your computer. To share it, put it on
 - **Effects**: moving border, reflections, ambience, particles (including any emoji), click and cursor effects
 - **Background**: gradients, image, video, patterns
 - **Music**: your own tracks with synced lyrics, or a Spotify playlist with covers
+- **GitHub**: link an account to show its public projects and its activity chart
 - **Long page**: about, gallery, skills, projects, FAQ, contact, polls, quizzes
 - **Tools**: 24 templates, automatic backups, undo/redo, live preview, search, custom CSS, JSON export and import
+
+<img src="docs/github.jpg" width="420" alt="Discord profile card with a GitHub activity chart and four projects">
 
 Visitors who ask for less motion get a still card, and slow devices automatically get a lighter one.
 
@@ -152,11 +155,22 @@ npx wrangler secret put SPOTIFY_CLIENT_SECRET
 
 If neither works, the card shows Spotify's official player.
 
+### Optional: GitHub
+
+Link an account in **GitHub**: only its user name is saved, and only public information is read. It works without a key. When GitHub
+limits requests, which can happen on shared servers, only the projects featured on the profile page are shown. A
+[token](https://github.com/settings/personal-access-tokens/new) with no permission at all avoids that:
+
+```sh
+npx wrangler secret put GITHUB_TOKEN
+```
+
 ## How it is built
 
 | Path | Role |
 |---|---|
 | `src/worker.js` | Server: sign-in, saving, uploads, views, polls, Spotify |
+| `src/github.js` | Reads the public projects and activity of a GitHub account |
 | `public/js/schema.js` | Every option, its default value and its validation, shared by server and browser |
 | `public/js/render.js` | Draws the card |
 | `public/frames/` | The frames: looping WebP images, plus a still version of each |
@@ -177,4 +191,4 @@ To report a vulnerability, use the repository's private **Security › Report a 
 
 ## Licence
 
-[GPL-3.0](LICENSE). Not affiliated with Discord, Spotify or Cloudflare.
+[GPL-3.0](LICENSE). Not affiliated with Discord, Spotify, GitHub or Cloudflare.

@@ -40,3 +40,4 @@ migrations_dir = "migrations"
 #   OWNER_PASSWORD                              dashboard password, 10 characters or more
 #   CONFIRM_EMAILS                              optional, comma separated
 #   SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET    optional
+#   GITHUB_TOKEN                                optional, no permission needed

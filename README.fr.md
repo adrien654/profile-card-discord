@@ -90,8 +90,11 @@ Une carte lancée ainsi n’est visible que sur votre ordinateur. Pour la partag
 - **Effets** : contour animé, reflets, ambiance, particules (y compris l’emoji de votre choix), clic et curseur
 - **Fond** : dégradés, image, vidéo, motifs
 - **Musique** : vos pistes avec paroles synchronisées, ou une playlist Spotify avec pochettes
+- **GitHub** : liez un compte pour afficher ses projets publics et son tableau d’activité
 - **Page longue** : à propos, galerie, compétences, projets, FAQ, contact, sondages, quiz
 - **Outils** : 24 modèles, sauvegardes automatiques, annuler/rétablir, aperçu en direct, recherche, CSS, export et import JSON
+
+<img src="docs/github.jpg" width="420" alt="Carte de profil Discord avec un tableau d’activité GitHub et quatre projets">
 
 ## Pour les développeurs
 
@@ -106,8 +109,8 @@ npm run dev
 Pour mettre en ligne depuis un terminal : `npm run setup`, puis `npm run deploy` pour les mises à jour. Le script écrit l’identifiant
 de votre base et votre domaine dans `wrangler.toml` : ne mettez pas ce fichier dans vos commits si vous publiez votre copie.
 
-Les options (fichiers plus lourds avec R2, e-mail, Spotify) sont décrites dans le [README anglais](README.md).
+Les options (fichiers plus lourds avec R2, e-mail, Spotify, GitHub) sont décrites dans le [README anglais](README.md).
 
 ## Licence
 
-[GPL-3.0](LICENSE). Projet sans lien avec Discord, Spotify ou Cloudflare.
+[GPL-3.0](LICENSE). Projet sans lien avec Discord, Spotify, GitHub ou Cloudflare.

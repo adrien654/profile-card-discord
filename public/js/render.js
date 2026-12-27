@@ -1,6 +1,7 @@
 import { FONTS, fontUrl, GRADIENTS, BADGES, OPTIONS, parseLyrics } from './schema.js';
 import { tr, lang } from './i18n.js';
 import { mountSpotify } from './spotify.js';
+import { mountGithub } from './github.js';
 import { svg, linkIconHtml, APPS, BADGE_ICONS, UI, LINK_ICONS } from './icons.js';
 import { playIntro, revealCard, startMotion, startCursor } from './effects.js';
 import { liquidGlass } from './liquid.js';
@@ -87,6 +88,9 @@ function playerHtml(p) {
 // Filled by mountSpotify (track list with covers), or the official embed as a fallback.
 const spotifyHtml = (p) => (p.spotify?.id ? '<div class="pf-sp-box" data-sp-box></div>' : '');
 
+// Filled by mountGithub. wide: the block of the long page.
+const githubHtml = (p, wide) => (p.github?.user && (p.github.graph || p.github.repos) ? `<div class="pf-gh-box" data-gh-box="${wide ? 'wide' : ''}"></div>` : '');
+
 function viewsHtml(n) {
   if (typeof n !== 'number') return '';
   return `<p class="pf-views">${svg(UI.eye)}<span>${esc(tr(n === 1 ? '1 view' : `${new Intl.NumberFormat(lang()).format(n)} views`))}</span></p>`;
@@ -134,6 +138,7 @@ function cardHtml(p, views) {
     links: () => linksHtml(p),
     player: () => playerHtml(p),
     spotify: () => spotifyHtml(p),
+    github: () => githubHtml(p, false),
     views: () => viewsHtml(views),
   };
   return p.card.items.filter((i) => i.on).map((i) => {
@@ -143,7 +148,7 @@ function cardHtml(p, views) {
 }
 
 // ---------------- sections ----------------
-const SECTION_LABEL = { about: 'About', links: 'Links', gallery: 'Gallery', music: 'Music', skills: 'Skills', projects: 'Projects', faq: 'Frequently asked questions', contact: 'Contact', poll: 'Poll', quiz: 'Quiz' };
+const SECTION_LABEL = { about: 'About', links: 'Links', gallery: 'Gallery', music: 'Music', skills: 'Skills', projects: 'Projects', github: 'GitHub', faq: 'Frequently asked questions', contact: 'Contact', poll: 'Poll', quiz: 'Quiz' };
 
 function sectionBody(s, p, polls) {
   const d = s.data;
@@ -173,6 +178,7 @@ function sectionBody(s, p, polls) {
       const inner = `${i.media ? `<img src="${media(i.media)}" alt="" loading="lazy">` : ''}<div><h3>${esc(i.title)}</h3>${i.desc ? `<p>${esc(i.desc)}</p>` : ''}</div>`;
       return i.url ? `<a class="pf-project" href="${esc(i.url)}" target="_blank" rel="${LINK_REL}">${inner}</a>` : `<div class="pf-project">${inner}</div>`;
     }).join('')}</div>` : '';
+    case 'github': return githubHtml(p, true);
     case 'faq': return d.items.length ? `<div class="pf-faq">${d.items.map((i) => `<details><summary>${esc(i.q)}${svg(UI.down)}</summary><p>${esc(i.a)}</p></details>`).join('')}</div>` : '';
     case 'contact': return d.items.length ? `<dl class="pf-contact">${d.items.map((i) => `<div><dt>${esc(i.label)}</dt><dd>${i.url
       ? `<a href="${esc(i.url)}" target="_blank" rel="${LINK_REL}">${esc(i.value || i.url)}</a>` : esc(i.value)}</dd></div>`).join('')}</dl>` : '';
@@ -355,6 +361,7 @@ export function mountProfile(host, payload, opts = {}) {
 
   stops.push(startClock(root, p));
   stops.push(mountSpotify(root.querySelector('[data-sp-box]'), p.spotify, sig, p.fx.covers));
+  root.querySelectorAll('[data-gh-box]').forEach((box) => mountGithub(box, p.github, ac.signal, opts.preview));
   const parts = startParticles(root.querySelector('.pf-particles'), p.particles, ac.signal);
   stops.push(parts);
   let stopGlass = () => {};

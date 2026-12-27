@@ -1,5 +1,6 @@
-import { sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE } from '../public/js/schema.js';
+import { sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE, pickRepos } from '../public/js/schema.js';
 import { stripMetadata } from './strip.js';
+import { githubData } from './github.js';
 
 const SESSION_TTL = 30 * 864e5;
 const enc = new TextEncoder();
@@ -255,6 +256,7 @@ function publicProfile(p) {
     badges: shown('badges') ? p.badges : [],
     links: shown('links') || sections.some((s) => s.type === 'links') ? p.links : [],
     spotify: shown('spotify') ? p.spotify : { ...p.spotify, type: '', id: '' },
+    github: { ...p.github, hidden: [], user: shown('github') || sections.some((s) => s.type === 'github') ? p.github.user : '' },
     audio: p.audio.enabled ? p.audio : { ...p.audio, tracks: [] },
     bg: { ...p.bg, media: p.bg.type === 'image' || p.bg.type === 'video' ? p.bg.media : '' },
     intro: { ...p.intro, media: p.intro.enabled && p.intro.mode === 'image' ? p.intro.media : '' },
@@ -619,6 +621,35 @@ async function spotifyFromApi(env, type, id) {
   return out;
 }
 
+// ---------- GitHub: public repositories and contribution calendar ----------
+// Visitors only get the account linked to the card, without the repositories hidden by the owner.
+// all: everything about any account, for the owner in the dashboard.
+async function githubInfo(req, env, url, ctx, login) {
+  const all = url.searchParams.has('all');
+  const profile = await loadProfile(env, await getOwner(env));
+  const gh = profile.github;
+  if (all ? !(await getUser(req, env, url)) : publicProfile(profile).github.user.toLowerCase() !== login.toLowerCase()) return err(404, 'Content not shown on this card.');
+  const cache = globalThis.caches?.default;
+  const key = `https://cache.invalid/github/v1/${login.toLowerCase()}`;
+  let data = await (cache && await cache.match(key))?.json();
+  if (!data) {
+    if (await limited(env, 'gh:' + clientIp(req), 30, 600e3)) return err(429, 'Too many requests. Try again later.');
+    const last = await (cache && await cache.match(key + '/last'))?.json(); // kept a week, for when GitHub does not answer
+    try { data = await githubData(login, env.GITHUB_TOKEN); } catch (e) {
+      console.warn('github', e.message, e.status);
+      if (e.status === 404 || !last) return err(e.status === 404 ? 404 : 502, e.status === 404 ? 'GitHub account not found.' : 'GitHub is not responding right now.');
+      data = { ...last, late: true };
+    }
+    if (last && !last.pinned && (data.pinned || !data.repos)) Object.assign(data, { repos: last.repos, pinned: false, late: true });
+    if (last?.graph && !data.graph) Object.assign(data, { graph: last.graph, late: true });
+    const put = (k, seconds) => cache.put(k, new Response(JSON.stringify(data), { headers: { 'cache-control': `public, max-age=${seconds}` } }));
+    const full = data.repos && data.graph && !data.pinned && !data.late;
+    if (cache) ctx.waitUntil(Promise.all([put(key, full ? 3600 : 600), full && put(key + '/last', 7 * 86400)]));
+  }
+  if (all) return json(data);
+  return json({ user: data.user, repos: gh.repos ? pickRepos(data.repos || [], gh) : [], graph: gh.graph ? data.graph : null });
+}
+
 // ---------- API ----------
 async function api(req, env, url, ctx) {
   const path = url.pathname;
@@ -705,6 +736,7 @@ async function api(req, env, url, ctx) {
   if ((m = path.match(/^\/api\/spotify\/(playlist|album|track|artist)\/([A-Za-z0-9]{22})$/)) && method === 'GET') {
     return spotifyList(req, env, url, ctx, m[1], m[2]);
   }
+  if ((m = path.match(/^\/api\/github\/([A-Za-z0-9-]{1,39})$/)) && method === 'GET') return githubInfo(req, env, url, ctx, m[1]);
 
   // ---- authenticated ----
   const user = await getUser(req, env, url);
