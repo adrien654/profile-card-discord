@@ -5,7 +5,7 @@
   const saved = (() => { try { return localStorage.getItem('theme'); } catch { return null; } })();
   root.dataset.i18n = 'wait'; // the page appears once it is in the right language (i18n.js), or after 1.5 s
   setTimeout(() => { delete root.dataset.i18n; }, 1500);
-  root.dataset.theme = saved === 'light' ? 'light' : 'dark';
+  root.dataset.theme = saved === 'light' || saved === 'dark' ? saved : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; // first visit: the system's theme
   const sync = (btn) => {
     const dark = root.dataset.theme === 'dark';
     btn.setAttribute('aria-pressed', String(dark));

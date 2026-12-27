@@ -11,18 +11,21 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const $ = (id) => document.getElementById(id);
 const S = { user: null, profile: null, media: [], quota: null, panel: 'overview', device: 'desktop', updatedAt: null, undoTpl: null, snaps: null, views: { total: 0, days: [] }, open: new Set() };
 
-// [key, label, icon, group]
-// Contenu: one page per element of the card, with that element's own effects next to it.
-// Apparence: one page per layer of the page, from the back (fond) to the front (curseur, onglet).
-const PANELS = [
-  ['overview', 'Overview', UI.home, 'General'], ['templates', 'Templates and backups', UI.layers, 'General'],
-  ['profile', 'Identity', UI.user, 'Content'], ['frames', 'Frames', BADGE_ICONS.art, 'Content'], ['links', 'Links', LINK_ICONS.link, 'Content'], ['github', 'GitHub', APPS.github, 'Content'], ['music', 'Music', LINK_ICONS.music, 'Content'],
-  ['page', 'Layout', UI.page, 'Content'], ['media', 'Media', UI.image, 'Content'],
-  ['intro', 'Welcome screen', UI.door, 'Look'], ['background', 'Background and particles', UI.drop, 'Look'], ['card', 'Card style', UI.card, 'Look'],
-  ['motion', 'Card animations', UI.wave, 'Look'], ['effects', 'Effects', LINK_ICONS.sparkle, 'Look'], ['cursor', 'Cursor', UI.pointer, 'Look'], ['tab', 'Browser tab', UI.external, 'Look'],
-  ['advanced', 'Advanced', LINK_ICONS.code, 'Settings'], ['account', 'Account', UI.cog, 'Settings'],
+// Six sections in the menu; the pages of a section are its tabs. [key, label, icon] then [key, label, section]
+const SECTIONS = [
+  ['home', 'Home', UI.home], ['content', 'Content', UI.user], ['look', 'Look', BADGE_ICONS.art],
+  ['anim', 'Animations', LINK_ICONS.sparkle], ['files', 'Media', UI.image], ['settings', 'Settings', UI.cog],
 ];
-const panelLabel = (k) => PANELS.find((p) => p[0] === k)?.[1] || '';
+const PANELS = [
+  ['overview', 'Home', 'home'],
+  ['profile', 'Identity', 'content'], ['links', 'Links', 'content'], ['music', 'Music', 'content'], ['github', 'GitHub', 'content'], ['page', 'Layout', 'content'],
+  ['templates', 'Templates', 'look'], ['card', 'Card', 'look'], ['frames', 'Frames', 'look'], ['background', 'Background', 'look'], ['intro', 'Welcome screen', 'look'],
+  ['motion', 'Movement', 'anim'], ['effects', 'Effects', 'anim'], ['cursor', 'Cursor', 'anim'], ['tab', 'Browser tab', 'anim'],
+  ['media', 'Media', 'files'],
+  ['account', 'Account', 'settings'], ['advanced', 'Advanced', 'settings'], ['backups', 'Backups', 'settings'],
+];
+const sectionOf = (k) => PANELS.find((p) => p[0] === k)[2];
+const lastPage = {};
 
 // ---------------- api ----------------
 async function api(path, opts = {}) {
@@ -158,8 +161,11 @@ $('pv-close').addEventListener('click', closePreview);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('preview').classList.contains('open')) closePreview(); });
 
 // ---------------- small UI builders ----------------
-const tiles = (path, opts, render = (v, l) => `<span>${esc(l)}</span>`) => {
+// Choices. With render: tiles showing a sample. Otherwise, a few short ones side by side, or a menu whose arrows try each one in turn.
+const tiles = (path, opts, render) => {
   const cur = getPath(S.profile, path);
+  if (!render && opts.length <= 4 && opts.map(([, l]) => tr(l)).join('').length <= 32) return `<div class="seg ctl" role="group">${opts.map(([v, l]) => `<button type="button" data-set="${path}" data-val="${esc(v)}" aria-pressed="${cur === v}">${esc(l)}</button>`).join('')}</div>`;
+  if (!render) return `<div class="stepper ctl"><button type="button" data-step="${path}:-1" aria-label="Previous choice">${svg(UI.down)}</button><select class="select" data-choice="${path}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><button type="button" data-step="${path}:1" aria-label="Next choice">${svg(UI.down)}</button></div>`;
   return `<div class="tiles" role="group">${opts.map(([v, l]) => `<button type="button" class="tile" data-set="${path}" data-val="${esc(v)}" aria-pressed="${cur === v}">${render(v, l)}</button>`).join('')}</div>`;
 };
 const field = (label, inner, hint = '') => `<label class="field"><span>${label}</span>${inner}${hint ? `<span class="hint">${hint}</span>` : ''}</label>`;
@@ -171,7 +177,8 @@ const range = (path, min, max, step = 1, unit = '') => {
 };
 const color = (path, label) => `<label class="field" style="flex:0 0 auto"><span>${label}</span><input type="color" data-bind="${path}" value="${esc(getPath(S.profile, path))}"></label>`;
 const toggle = (path, label, hint = '') => `<label class="switch"><span><span class="label">${label}</span>${hint ? `<br><span class="hint">${hint}</span>` : ''}</span><input type="checkbox" data-bind="${path}" ${getPath(S.profile, path) ? 'checked' : ''}></label>`;
-const optColor = (path, label) => { const v = getPath(S.profile, path); return `<div class="row" style="align-items:flex-end"><label class="field" style="flex:0 0 auto"><span>${label}</span><input type="color" data-bind="${path}" value="${esc(v || S.profile.card.accent)}"></label>${v ? `<button type="button" class="btn btn-sm" data-set="${path}" data-val="">Original colour</button>` : ''}</div>`; };
+const optColor = (path, label) => { const v = getPath(S.profile, path); return `<div class="row" style="align-items:center"><label class="field" style="flex:0 0 auto"><span>${label}</span><input type="color" data-bind="${path}" value="${esc(v || S.profile.card.accent)}"></label>${v ? `<button type="button" class="btn btn-sm" data-set="${path}" data-val="">Original colour</button>` : ''}</div>`; };
+const opt = (label, path, key, hint = '') => `<div class="field"><span>${label}</span>${tiles(path, OPTIONS[key])}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
 const mediaUrl = (k) => `/m/${k}`;
 const isVideo = (k) => /\.(mp4|webm)$/.test(k);
 const isAudio = (k) => /\.(mp3|ogg|wav|m4a)$/.test(k) || (/\.webm$/.test(k) && S.media.find((m) => m.key === k)?.kind === 'audio');
@@ -189,8 +196,8 @@ function picker(path, kind, label = 'Choose') {
     ${k ? `<button type="button" class="icon-btn" data-act="clear" data-path="${path}" aria-label="Remove">${svg(UI.close, 'ico')}</button>` : ''}</div>`;
 }
 function moveBtns(list, i, len) {
-  return `<button type="button" class="icon-btn" data-act="up" data-list="${list}" data-i="${i}" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${svg(UI.up)}</button>
-    <button type="button" class="icon-btn" data-act="down" data-list="${list}" data-i="${i}" aria-label="Move down" ${i === len - 1 ? 'disabled' : ''}>${svg(UI.down)}</button>`;
+  return `<button type="button" class="icon-btn" data-act="up" data-list="${list}" data-i="${i}" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${svg(UI.moveUp)}</button>
+    <button type="button" class="icon-btn" data-act="down" data-list="${list}" data-i="${i}" aria-label="Move down" ${i === len - 1 ? 'disabled' : ''}>${svg(UI.moveDown)}</button>`;
 }
 const handle = () => `<span class="handle" data-handle title="Drag to reorder">${svg(UI.grip)}</span>`;
 // Long lists (links, tracks, blocks) show collapsed rows; one click opens the editor of a row.
@@ -205,28 +212,23 @@ const P = {};
 
 const currentTemplate = () => TEMPLATES.find((t) => Object.entries(t.card).every(([k, v]) => S.profile.card[k] === v) && (ownBackground(S.profile.bg) || S.profile.bg.preset === t.bg.preset));
 const fmtDate = (ms) => (ms ? new Intl.DateTimeFormat(lang(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms)) : '—');
-const state = (on, yes, no) => `<span class="pill ${on ? 'on' : 'off'}">${on ? yes : no}</span>`;
 const goto = (k, label = 'Edit') => `<button type="button" class="btn btn-sm btn-quiet" data-goto="${k}">${label}</button>`;
 
 P.overview = () => {
   const p = S.profile;
   const links = p.links.filter((l) => safeUrl(l.url)).length;
-  const blocks = p.sections.filter((s) => s.on).length;
+  const bad = p.links.length - links;
   const tracks = p.audio.tracks.filter((t) => t.media).length;
-  const tpl = currentTemplate();
-  const days = S.views.days || [];
-  const today = days.at(-1)?.n || 0;
-  const week = days.slice(-7).reduce((s, d) => s + d.n, 0);
-  const url = location.host;
-  return `<h1>Overview</h1><p class="hint">Your card in numbers.</p>
-  <div class="kpis">
-    <div class="kpi"><b>${nf(S.views.total)}</b><span>Views</span><small>${nf(today)} today · ${nf(week)} over 7 days</small></div>
-    <div class="kpi"><b>${links}</b><span>Published links</span><small>${p.links.length - links ? `${p.links.length - links} without a valid address` : 'All valid'}</small></div>
-    <div class="kpi"><b>${S.media.length}</b><span>Media</span><small>${S.quota ? `${fmtSize(S.quota.used)} / ${fmtSize(S.quota.quota)}` : ''}</small></div>
-    <div class="kpi"><b>${tracks}</b><span>Audio tracks</span><small>${p.audio.enabled ? 'Music on' : 'Music off'}</small></div>
-    <div class="kpi"><b>${blocks}</b><span>Active blocks</span><small>${p.layout.mode === 'long' ? 'Long page' : 'Compact card'}</small></div>
-  </div>
-  ${viewsGroup()}`;
+  // One text per span: each is translated on its own.
+  const row = (name, values, k) => `<div><dt>${name}</dt><dd>${values.filter(Boolean).map((v) => `<span>${v}</span>`).join(' ')}</dd><dd>${goto(k)}</dd></div>`;
+  return `<h1>Home</h1>${viewsGroup()}
+  <div class="group"><h2>On your card</h2><dl class="record">
+    ${row('Links', [`Published: ${nf(links)}.`, bad && `Without a valid address: ${nf(bad)}.`], 'links')}
+    ${row('Music', [p.spotify.id && 'Spotify.', tracks && `Tracks: ${nf(tracks)}.`, tracks && !p.audio.enabled && 'Music off', !p.spotify.id && !tracks && 'None'], 'music')}
+    ${p.github.user ? `<div><dt>GitHub</dt><dd translate="no">${esc(p.github.user)}</dd><dd>${goto('github')}</dd></div>` : row('GitHub', ['No linked account'], 'github')}
+    ${row('Layout', p.layout.mode === 'long' ? [`Long page, blocks: ${nf(p.sections.filter((x) => x.on).length)}.`] : ['Compact card'], 'page')}
+    ${row('Media', [`Files: ${nf(S.media.length)}.`], 'media')}
+  </dl></div>`;
 };
 
 const nf = (n) => new Intl.NumberFormat(lang()).format(n || 0);
@@ -235,9 +237,11 @@ function viewsGroup() {
   const max = Math.max(1, ...days.map((d) => d.n));
   const idx = S.profile.card.items.findIndex((i) => i.k === 'views');
   const fmtDay = (d) => new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
-  return `<div class="group"><div class="views-head"><h2>Views over 14 days</h2><span class="hint">A visitor counts once a day. Your own visits and bots are not counted.</span></div>
-    <div class="views-chart" role="img" aria-label="Views per day over the last 14 days">${days.map((d, i) => `<div class="bar ${i === days.length - 1 ? 'today' : ''}" title="${fmtDay(d.day)} : ${nf(d.n)}"><i style="height:${Math.max(2, Math.round((d.n / max) * 100))}%"></i><span>${(days.length - 1 - i) % 2 === 0 ? fmtDay(d.day).replace('.', '') : ''}</span></div>`).join('')}</div>
+  return `<div class="group"><h2>Views</h2>
+    <dl class="views-sum"><div><dt>in total</dt><dd>${nf(S.views.total)}</dd></div><div><dt>over 7 days</dt><dd>${nf(days.slice(-7).reduce((n, d) => n + d.n, 0))}</dd></div><div><dt>today</dt><dd>${nf(days.at(-1)?.n)}</dd></div></dl>
+    ${days.every((d) => !d.n) ? '<p class="empty">No views in the last 14 days. Share your card to get some.</p>' : `<div class="views-chart" role="img" aria-label="Views per day over the last 14 days">${days.map((d, i) => `<div class="bar ${i === days.length - 1 ? 'today' : ''}" title="${fmtDay(d.day)} : ${nf(d.n)}"><i style="height:${Math.max(2, Math.round((d.n / max) * 100))}%"></i><span>${(days.length - 1 - i) % 2 === 0 ? fmtDay(d.day).replace('.', '') : ''}</span></div>`).join('')}</div>`}
     <table class="sr"><caption>Views per day</caption><tbody>${days.map((d) => `<tr><th scope="row">${fmtDay(d.day)}</th><td>${d.n}</td></tr>`).join('')}</tbody></table>
+    <p class="hint">A visitor counts once a day. Your own visits and bots are not counted.</p>
     ${idx >= 0 ? toggle(`card.items.${idx}.on`, 'Show the number of views on the card', 'The total is shown discreetly. Its position is set in Layout.') : ''}</div>`;
 }
 
@@ -253,26 +257,27 @@ function tplVisual(t) {
 }
 P.templates = () => {
   const cur = currentTemplate();
-  return `<h1>Templates and backups</h1><p class="hint">A template changes the look, never your content. A backup is made before each change.</p>
-  ${S.undoTpl ? `<p class="notice" style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span style="flex:1">Template “${esc(S.undoTpl.name)}” applied.</span><button type="button" class="btn btn-sm" data-act="undo-tpl">Undo</button></p>` : ''}
-  ${snapsGroup()}
+  return `<h1>Templates</h1><p class="hint">A template changes the look, never your content. The current look is kept in Settings, Backups.</p>
+  ${S.undoTpl ? `<p class="notice" style="display:flex;align-items:center;gap:12px;margin-top:12px"><span style="flex:1">Template “${esc(S.undoTpl.name)}” applied.</span><button type="button" class="btn btn-sm" data-act="undo-tpl">Undo</button></p>` : ''}
   <div class="tpl-grid">${TEMPLATES.map((t) => `<article class="tpl ${cur?.id === t.id ? 'current' : ''}">${tplVisual(t)}
     <div class="tpl-body"><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>
       ${cur?.id === t.id ? '<span class="pill on">Applied</span>' : `<div><button type="button" class="btn btn-sm" data-act="apply-tpl" data-id="${t.id}">Apply</button></div>`}</div></article>`).join('')}</div>`;
 };
+
+P.backups = () => `<h1>Backups</h1>${snapsGroup()}`;
 
 // Appearance backups, kept on the server: one is made automatically before every theme change.
 function snapsGroup() {
   if (S.snaps === null) { loadSnaps(); return '<div class="group"><h2>Backups</h2><p class="hint">Loading…</p></div>'; }
   return `<div class="group"><div class="views-head"><h2>Backups</h2><button type="button" class="btn btn-sm" data-act="snap-save">Back up now</button></div>
     <p class="hint">Before each template change, your current look is saved here. Restoring brings back the look (card, background, welcome screen, animations, cursor) without touching your content. The last 20 are kept.</p>
-    ${S.snaps.length ? `<div class="list">${S.snaps.map((x) => `<div class="item"><div class="item-head" style="gap:10px"><span style="flex:1;min-width:0"><b translate="no">${esc(x.label)}</b><br><small class="hint">${fmtDate(x.created_at)}</small></span>
+    ${S.snaps.length ? `<div class="list">${S.snaps.map((x) => `<div class="item"><div class="item-head"><span style="flex:1;min-width:0;padding:0 8px"><b translate="no">${esc(x.label)}</b><br><small class="hint">${fmtDate(x.created_at)}</small></span>
       <button type="button" class="btn btn-sm" data-act="snap-restore" data-id="${x.id}">Restore</button>
       <button type="button" class="btn btn-sm btn-quiet" data-act="snap-del" data-id="${x.id}" aria-label="Delete the backup">Delete</button></div></div>`).join('')}</div>` : '<p class="hint">No backups yet.</p>'}</div>`;
 }
 async function loadSnaps() {
   try { S.snaps = (await api('/api/snapshots')).snapshots; } catch { S.snaps = []; }
-  if (S.panel === 'templates') renderPanel();
+  if (S.panel === 'backups') renderPanel();
 }
 async function saveSnap(label) {
   const r = await api('/api/snapshots', { method: 'POST', body: JSON.stringify({ label, profile: S.profile }) });
@@ -283,10 +288,10 @@ const LOOK = ['bg', 'intro', 'cursor', 'fx', 'banner', 'particles'];
 P.profile = () => {
   const p = S.profile;
   return `<h1>Identity</h1><p class="hint">Photo, name, bio and badges.</p>
-  <div class="group"><h2>Profile picture</h2>${picker('avatar', 'image')}<p class="hint">It is also used as the browser tab icon. Its shape is set in Card style.</p></div>
+  <div class="group"><h2>Profile picture</h2>${picker('avatar', 'image')}<p class="hint">It is also used as the browser tab icon. Its shape is set in Look, Frames.</p></div>
   <div class="group"><h2>Display name</h2>
     ${field('Displayed name', text('name', 'maxlength="40"'))}
-    <div class="field"><span>Name animation</span>${tiles('card.nameFx', OPTIONS.nameFx)}</div></div>
+    ${opt('Name animation', 'card.nameFx', 'nameFx')}</div>
   <div class="group"><h2>Bio</h2>
     ${field('Text content', area('bio', 'maxlength="300" rows="3"'), `<span data-count="bio">${p.bio.length}</span> / 300`)}
     <div class="field"><span>Bio effect</span>${tiles('card.bioFx', OPTIONS.bioFx)}</div>
@@ -332,13 +337,13 @@ function linkRow(l, i, len) {
 P.links = () => {
   const p = S.profile;
   return `<h1>Links</h1><p class="hint">Your accounts and links.</p>
-  <div class="group"><h2>Display on the card</h2>${tiles('card.linksStyle', OPTIONS.linksStyle)}
-    <div class="field"><span>Icon shape</span>${tiles('card.iconShape', OPTIONS.iconShape)}</div>${field('Icon size', range('card.iconSize', 16, 40, 1, ' px'))}</div>
-  <div class="group"><h2>Logo legibility</h2><p class="hint">Optional: if your logos and badges get lost in the background, give them a shadow or a pill.</p>${tiles('card.logoBoost', OPTIONS.logoBoost)}</div>
+  <div class="group"><h2>Your links (${p.links.length} / 30)</h2>
+    ${p.links.length ? `<div class="list" data-sortable="links">${p.links.map((l, i) => linkRow(l, i, p.links.length)).join('')}</div>` : '<p class="empty">No links yet. Pick an app below.</p>'}</div>
   <div class="group"><h2>Add an app</h2><div class="app-grid">${Object.entries(APPS).map(([k, a]) => `<button type="button" data-act="add-app" data-app="${k}">${svg(a)}${esc(a.name)}</button>`).join('')}</div>
     <div><button type="button" class="btn btn-sm" data-act="add-custom">${svg(UI.plus)}Custom link</button></div></div>
-  <div class="group"><h2>Your links (${p.links.length} / 30)</h2>
-    ${p.links.length ? `<div class="list" data-sortable="links">${p.links.map((l, i) => linkRow(l, i, p.links.length)).join('')}</div>` : '<p class="empty">No links yet. Pick an app above.</p>'}</div>`;
+  <div class="group"><h2>Display on the card</h2>${opt('Links', 'card.linksStyle', 'linksStyle')}
+    ${opt('Icon shape', 'card.iconShape', 'iconShape')}${field('Icon size', range('card.iconSize', 16, 40, 1, ' px'))}
+    ${opt('Logo legibility', 'card.logoBoost', 'logoBoost', 'Optional: if your logos and badges get lost in the background, give them a shadow or a pill.')}</div>`;
 };
 
 function quotaHtml() {
@@ -376,15 +381,15 @@ P.intro = () => {
   <div class="group"><h2>Logo</h2>${tiles('intro.mode', OPTIONS.introMode)}
     ${it.mode === 'text' ? field('Letter, name, word or emoji', text('intro.text', 'maxlength="24"')) : picker('intro.media', 'image', 'Choose the logo')}
     ${field('Invitation text', text('intro.hint', 'maxlength="40" placeholder="click to enter"'))}</div>
-  <div class="group"><h2>Logo style</h2>${tiles('intro.style', OPTIONS.logoStyle)}</div>
-  <div class="group"><h2>Entrance animation</h2>${tiles('intro.anim', OPTIONS.introAnim)}
-    <div class="field"><span>Exit on click</span>${tiles('intro.exit', OPTIONS.introExit)}</div>
-    ${it.anim === 'glitch' ? field('Flicker intensity', range('intro.glitch', 1, 10)) : ''}</div>
-  <div class="group"><h2>Logo font</h2>${fontTiles('intro.font')}</div>
-  <div class="group"><h2>Settings</h2>
+  <div class="group"><h2>Style and animation</h2>
+    ${opt('Logo style', 'intro.style', 'logoStyle')}
+    ${opt('Entrance animation', 'intro.anim', 'introAnim')}
+    ${it.anim === 'glitch' ? field('Flicker intensity', range('intro.glitch', 1, 10)) : ''}
+    ${opt('Exit on click', 'intro.exit', 'introExit')}
     ${field('Size', range('intro.size', 24, 180, 1, ' px'))}
     ${field('Welcome background blur', range('intro.blur', 0, 40, 1, ' px'))}
-    <div class="row">${color('intro.color', 'Colour')}</div></div>`;
+    <div class="row">${color('intro.color', 'Colour')}</div></div>
+  <div class="group"><h2>Logo font</h2>${fontTiles('intro.font')}</div>`;
 };
 
 const shapeStyle = {
@@ -394,9 +399,14 @@ const shapeStyle = {
 };
 const avStyle = { circle: 'border-radius:50%', squircle: 'border-radius:32%', rounded: 'border-radius:12%', hexagon: 'clip-path:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%)', diamond: 'clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)', heart: 'clip-path:polygon(50.0% 24.7%,50.1% 23.9%,50.4% 21.8%,51.5% 18.5%,53.3% 14.5%,56.2% 10.3%,60.0% 6.4%,64.8% 3.4%,70.3% 1.6%,76.1% 1.4%,82.1% 2.7%,87.7% 5.6%,92.5% 9.9%,96.2% 15.3%,98.6% 21.4%,99.4% 28.0%,98.6% 34.8%,96.2% 41.5%,92.5% 48.0%,87.7% 54.2%,82.1% 60.1%,76.1% 65.8%,70.3% 71.3%,64.8% 76.6%,60.0% 81.7%,56.2% 86.3%,53.3% 90.5%,51.5% 94.1%,50.4% 96.7%,50.1% 98.4%,50.0% 99.0%,49.9% 98.4%,49.6% 96.7%,48.5% 94.1%,46.7% 90.5%,43.8% 86.3%,40.0% 81.7%,35.2% 76.6%,29.7% 71.3%,23.9% 65.8%,17.9% 60.1%,12.3% 54.2%,7.5% 48.0%,3.8% 41.5%,1.4% 34.8%,0.6% 28.0%,1.4% 21.4%,3.8% 15.3%,7.5% 9.9%,12.3% 5.6%,17.9% 2.7%,23.9% 1.4%,29.7% 1.6%,35.2% 3.4%,40.0% 6.4%,43.8% 10.3%,46.7% 14.5%,48.5% 18.5%,49.6% 21.8%,49.9% 23.9%)', flower: 'clip-path:polygon(50.0% 0.5%,53.2% 1.1%,56.2% 2.8%,58.9% 5.4%,61.1% 8.5%,63.0% 11.6%,64.7% 14.5%,66.4% 16.8%,68.3% 18.4%,70.6% 19.2%,73.4% 19.5%,76.7% 19.5%,80.4% 19.6%,84.2% 20.0%,87.8% 21.0%,90.7% 22.8%,92.9% 25.2%,94.0% 28.3%,94.0% 31.8%,93.1% 35.4%,91.5% 38.9%,89.7% 42.1%,88.1% 45.0%,86.9% 47.6%,86.5% 50.0%,86.9% 52.4%,88.1% 55.0%,89.7% 57.9%,91.5% 61.1%,93.1% 64.6%,94.0% 68.2%,94.0% 71.7%,92.9% 74.7%,90.7% 77.2%,87.8% 79.0%,84.2% 80.0%,80.4% 80.4%,76.7% 80.5%,73.4% 80.5%,70.6% 80.8%,68.3% 81.6%,66.4% 83.2%,64.7% 85.5%,63.0% 88.4%,61.1% 91.5%,58.9% 94.6%,56.2% 97.2%,53.2% 98.9%,50.0% 99.5%,46.8% 98.9%,43.8% 97.2%,41.1% 94.6%,38.9% 91.5%,37.0% 88.4%,35.3% 85.5%,33.6% 83.2%,31.7% 81.6%,29.4% 80.8%,26.6% 80.5%,23.3% 80.5%,19.6% 80.4%,15.8% 80.0%,12.2% 79.0%,9.3% 77.2%,7.1% 74.8%,6.0% 71.7%,6.0% 68.2%,6.9% 64.6%,8.5% 61.1%,10.3% 57.9%,11.9% 55.0%,13.1% 52.4%,13.5% 50.0%,13.1% 47.6%,11.9% 45.0%,10.3% 42.1%,8.5% 38.9%,6.9% 35.4%,6.0% 31.8%,6.0% 28.3%,7.1% 25.2%,9.3% 22.8%,12.2% 21.0%,15.8% 20.0%,19.6% 19.6%,23.3% 19.5%,26.6% 19.5%,29.4% 19.2%,31.7% 18.4%,33.6% 16.8%,35.3% 14.5%,37.0% 11.6%,38.9% 8.5%,41.1% 5.4%,43.8% 2.8%,46.8% 1.1%)', star: 'clip-path:polygon(50.0% 0.5%,53.8% 1.4%,57.3% 3.9%,60.2% 7.6%,62.4% 12.0%,63.9% 16.4%,65.1% 20.3%,66.3% 23.4%,67.9% 25.3%,70.3% 26.3%,73.5% 26.5%,77.7% 26.4%,82.4% 26.5%,87.2% 27.2%,91.6% 28.8%,95.1% 31.3%,97.1% 34.7%,97.4% 38.6%,96.1% 42.7%,93.5% 46.6%,90.0% 50.0%,86.3% 52.9%,82.9% 55.2%,80.4% 57.3%,79.0% 59.4%,78.8% 61.9%,79.7% 65.1%,81.0% 69.0%,82.4% 73.5%,83.2% 78.3%,83.0% 83.0%,81.7% 87.1%,79.1% 90.0%,75.5% 91.6%,71.2% 91.6%,66.7% 90.3%,62.4% 88.0%,58.5% 85.4%,55.2% 82.9%,52.4% 81.1%,50.0% 80.5%,47.6% 81.1%,44.8% 82.9%,41.5% 85.4%,37.6% 88.0%,33.3% 90.3%,28.8% 91.6%,24.5% 91.6%,20.9% 90.0%,18.3% 87.1%,17.0% 83.0%,16.8% 78.3%,17.6% 73.5%,19.0% 69.0%,20.3% 65.1%,21.2% 61.9%,21.0% 59.4%,19.6% 57.3%,17.1% 55.2%,13.7% 52.9%,10.0% 50.0%,6.5% 46.6%,3.9% 42.7%,2.6% 38.6%,2.9% 34.7%,4.9% 31.3%,8.4% 28.8%,12.8% 27.2%,17.6% 26.5%,22.3% 26.4%,26.5% 26.5%,29.7% 26.3%,32.1% 25.3%,33.7% 23.4%,34.9% 20.3%,36.1% 16.4%,37.6% 12.0%,39.8% 7.6%,42.7% 3.9%,46.2% 1.4%)', seal: 'clip-path:polygon(50.0% 0.5%,53.2% 1.9%,56.0% 4.6%,58.7% 6.4%,61.8% 5.8%,65.5% 4.3%,68.9% 4.3%,71.3% 6.7%,72.9% 10.4%,74.7% 13.0%,77.9% 13.7%,81.8% 13.7%,85.0% 15.0%,86.3% 18.2%,86.3% 22.1%,87.0% 25.3%,89.6% 27.1%,93.3% 28.7%,95.7% 31.1%,95.7% 34.5%,94.2% 38.2%,93.6% 41.3%,95.4% 44.0%,98.1% 46.8%,99.5% 50.0%,98.1% 53.2%,95.4% 56.0%,93.6% 58.7%,94.2% 61.8%,95.7% 65.5%,95.7% 68.9%,93.3% 71.3%,89.6% 72.9%,87.0% 74.7%,86.3% 77.9%,86.3% 81.8%,85.0% 85.0%,81.8% 86.3%,77.9% 86.3%,74.7% 87.0%,72.9% 89.6%,71.3% 93.3%,68.9% 95.7%,65.5% 95.7%,61.8% 94.2%,58.7% 93.6%,56.0% 95.4%,53.2% 98.1%,50.0% 99.5%,46.8% 98.1%,44.0% 95.4%,41.3% 93.6%,38.2% 94.2%,34.5% 95.7%,31.1% 95.7%,28.7% 93.3%,27.1% 89.6%,25.3% 87.0%,22.1% 86.3%,18.2% 86.3%,15.0% 85.0%,13.7% 81.8%,13.7% 77.9%,13.0% 74.7%,10.4% 72.9%,6.7% 71.3%,4.3% 68.9%,4.3% 65.5%,5.8% 61.8%,6.4% 58.7%,4.6% 56.0%,1.9% 53.2%,0.5% 50.0%,1.9% 46.8%,4.6% 44.0%,6.4% 41.3%,5.8% 38.2%,4.3% 34.5%,4.3% 31.1%,6.7% 28.7%,10.4% 27.1%,13.0% 25.3%,13.7% 22.1%,13.7% 18.2%,15.0% 15.0%,18.2% 13.7%,22.1% 13.7%,25.3% 13.0%,27.1% 10.4%,28.7% 6.7%,31.1% 4.3%,34.5% 4.3%,38.2% 5.8%,41.3% 6.4%,44.0% 4.6%,46.8% 1.9%)', octagon: 'clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)', shield: 'clip-path:polygon(50% 0,72% 8%,96% 11%,96% 48%,91% 66%,80% 81%,66% 92%,50% 100%,34% 92%,20% 81%,9% 66%,4% 48%,4% 11%,28% 8%)' };
 
-P.card = () => `<h1>Card style</h1><p class="hint">Font, shapes, colours and material.</p>
-  <div class="group"><h2>Font</h2>${fontTiles('card.font')}<p class="hint">Fonts under the SIL Open Font License, with a system font as fallback.</p></div>
+P.card = () => `<h1>Card</h1><p class="hint">Font, shapes, colours and material.</p>
+  <div class="group"><h2>Colours</h2><div class="row">${color('card.accent', 'Accent')}${color('card.text', 'Text content')}${color('card.surface', 'Card background')}</div>
+    ${field('Card background opacity', range('card.opacity', 0, 1, 0.05), 'With liquid glass: the tint of the glass.')}
+    ${opt('Card material', 'card.blurFx', 'blurFx', 'Liquid glass, frosted, halo…: how the card stands out from the background.')}
+    ${S.profile.card.blurFx === 'liquid' ? `${field('Glass blur', range('card.glassBlur', 0, 24, 1, ' px'), 'Low: clear glass that lets the background through. High: frosted glass. Edge refraction shows in Chrome, Edge and other Chromium browsers; elsewhere the glass stays clean, without distortion.')}
+      ` : ''}</div>
   <div class="group"><h2>Card shape</h2>${tiles('card.shape', OPTIONS.cardShape, (v, l) => `<span class="shape" style="${shapeStyle[v]}"></span><span>${esc(l)}</span>`)}</div>
+  <div class="group"><h2>Font</h2>${fontTiles('card.font')}</div>
   <div class="group"><h2>Dimensions</h2>
     ${field('Card width', range('card.width', 300, 640, 10, ' px'))}
     ${S.profile.card.shape === 'rounded' ? field('Corner rounding', range('card.radius', 0, 60, 1, ' px')) : ''}
@@ -414,13 +424,7 @@ P.card = () => `<h1>Card style</h1><p class="hint">Font, shapes, colours and mat
     <div class="field"><span>Shadow</span>${tiles('card.shadow', OPTIONS.cardShadow)}</div></div>
   <div class="group"><h2>Banner</h2><p class="hint">A strip at the top of the card, behind the picture.</p>${tiles('banner.type', OPTIONS.bannerType)}
     ${S.profile.banner.type === 'image' ? picker('banner.media', 'image') : S.profile.banner.type !== 'none' ? `<div class="row">${color('banner.a', 'Colour 1')}${S.profile.banner.type === 'gradient' ? color('banner.b', 'Colour 2') : ''}</div>` : ''}
-    ${S.profile.banner.type !== 'none' ? `${field('Height', range('banner.height', 60, 240, 5, ' px'))}${toggle('banner.overlap', 'The picture overlaps the banner')}` : ''}</div>
-  <div class="group"><h2>Picture shape</h2>${tiles('card.avatarShape', OPTIONS.avatarShape, (v, l) => `<span class="av" style="${avStyle[v]}"></span><span>${esc(l)}</span>`)}</div>
-  <div class="group"><h2>Colours</h2><div class="row">${color('card.accent', 'Accent')}${color('card.text', 'Text content')}${color('card.surface', 'Card background')}</div>
-    ${field('Card background opacity', range('card.opacity', 0, 1, 0.05), 'With liquid glass: the tint of the glass.')}</div>
-  <div class="group"><h2>Card material</h2><p class="hint">Liquid glass, frosted, halo…: how the card stands out from the background.</p>${tiles('card.blurFx', OPTIONS.blurFx)}
-    ${S.profile.card.blurFx === 'liquid' ? `${field('Glass blur', range('card.glassBlur', 0, 24, 1, ' px'), 'Low: clear glass that lets the background through. High: frosted glass. Edge refraction shows in Chrome, Edge and other Chromium browsers; elsewhere the glass stays clean, without distortion.')}
-      ` : ''}</div>`;
+    ${S.profile.banner.type !== 'none' ? `${field('Height', range('banner.height', 60, 240, 5, ' px'))}${toggle('banner.overlap', 'The picture overlaps the banner')}` : ''}</div>`;
 
 P.background = () => {
   const b = S.profile.bg;
@@ -431,63 +435,53 @@ P.background = () => {
       ${b.preset === 'custom' ? `<div class="row">${color('bg.a', 'Colour 1')}${color('bg.b', 'Colour 2')}</div>${field('Angle', range('bg.angle', 0, 360, 5, '°'))}` : ''}`;
   } else if (b.type === 'solid') inner = `<div class="row">${color('bg.a', 'Colour')}</div>`;
   else inner = picker('bg.media', b.type, b.type === 'image' ? 'Choose an image' : 'Choose a video') + (b.type === 'video' ? '<p class="hint">The video is muted, looped, and stays still if the visitor asks for less motion.</p>' : '');
-  return `<h1>Background and particles</h1><p class="hint">What sits behind the card.</p>
+  return `<h1>Background</h1><p class="hint">What sits behind the card.</p>
   <div class="group"><h2>Background</h2>${tiles('bg.type', OPTIONS.bgType)}${inner}
-    ${(b.type === 'image' || b.type === 'video') && !b.media ? '<p class="hint">With no file chosen, a neutral gradient is shown.</p>' : ''}</div>
-  <div class="group"><h2>Pattern</h2>${tiles('bg.pattern', OPTIONS.bgPattern)}${b.pattern !== 'none' ? field('Pattern opacity', range('bg.patternOpacity', 0.02, 0.6, 0.02)) : ''}
-    ${b.type === 'gradient' ? toggle('bg.flow', 'Animated gradient') : ''}</div>
-  <div class="group"><h2>Background blur and brightness</h2>${field('Background blur', range('bg.blur', 0, 40, 1, ' px'))}${field('Darkening', range('bg.dim', 0, 0.9, 0.05))}</div>
-  <div class="group"><h2>Particles</h2><p class="hint">Elements floating between the background and the card. Turned off if the visitor asks for less motion.</p>${tiles('particles.type', OPTIONS.particles)}
+    ${(b.type === 'image' || b.type === 'video') && !b.media ? '<p class="hint">With no file chosen, a neutral gradient is shown.</p>' : ''}
+    ${b.type === 'gradient' ? toggle('bg.flow', 'Animated gradient') : ''}
+    ${opt('Pattern', 'bg.pattern', 'bgPattern')}${b.pattern !== 'none' ? field('Pattern opacity', range('bg.patternOpacity', 0.02, 0.6, 0.02)) : ''}
+    ${field('Background blur', range('bg.blur', 0, 40, 1, ' px'))}${field('Darkening', range('bg.dim', 0, 0.9, 0.05))}</div>
+  <div class="group"><h2>Particles</h2><p class="hint">Elements floating between the background and the card. Turned off if the visitor asks for less motion.</p>${opt('Type', 'particles.type', 'particles')}
     ${S.profile.particles.type === 'emoji' ? field('Emoji', text('particles.emoji', 'maxlength="8" style="max-width:90px;font-size:18px"')) : ''}
     ${S.profile.particles.type !== 'none' ? `${field('Amount', range('particles.amount', 5, 120, 5))}<div class="field"><span>Speed</span>${tiles('particles.speed', OPTIONS.tabSpeed)}</div>
-      <div class="row" style="align-items:flex-end"><label class="field" style="flex:0 0 auto"><span>Colour</span><input type="color" data-bind="particles.color" value="${esc(S.profile.particles.color || PARTICLE_COLORS[S.profile.particles.type])}"></label>${S.profile.particles.color ? '<button type="button" class="btn btn-sm" data-set="particles.color" data-val="">Original colour</button>' : ''}</div>` : ''}</div>`;
+      <div class="row" style="align-items:center"><label class="field" style="flex:0 0 auto"><span>Colour</span><input type="color" data-bind="particles.color" value="${esc(S.profile.particles.color || PARTICLE_COLORS[S.profile.particles.type])}"></label>${S.profile.particles.color ? '<button type="button" class="btn btn-sm" data-set="particles.color" data-val="">Original colour</button>' : ''}</div>` : ''}</div>`;
 };
 
-P.motion = () => `<h1>Card animations</h1><p class="hint">How the card appears and moves.</p>
-  <p class="hint">Other animations: ${goto('profile', 'Identity')}${goto('background', 'Background and particles')}${goto('tab', 'Browser tab')}</p>
-  <div class="group"><h2>Card entrance</h2>${tiles('card.reveal', OPTIONS.reveal)}<div><button type="button" class="btn btn-sm" data-act="replay">${svg(UI.replay)}Replay in the preview</button></div></div>
-  <div class="group"><h2>Movement</h2>${tiles('card.motion', OPTIONS.motion)}</div>
-  <p class="hint">Borders, reflections, ambience, clicks: ${goto('effects', 'Effects')}</p>`;
+P.motion = () => `<h1>Movement</h1><p class="hint">How the card appears and moves.</p>
+  <div class="group">${opt('Card entrance', 'card.reveal', 'reveal')}<div><button type="button" class="btn btn-sm" data-act="replay">${svg(UI.replay)}Replay in the preview</button></div>
+    ${opt('Movement', 'card.motion', 'motion')}</div>`;
 
 P.frames = () => {
   const f = S.profile.fx;
-  const tint = (k, label) => `<div class="row" style="align-items:flex-end"><label class="field" style="flex:0 0 auto"><span>${label}</span><input type="color" data-bind="fx.${k}" value="${esc(f[k] || '#ffffff')}"></label>${f[k] ? `<button type="button" class="btn btn-sm" data-set="fx.${k}" data-val="">Original colour</button>` : ''}</div>`;
+  const tint = (k, label) => `<div class="row" style="align-items:center"><label class="field" style="flex:0 0 auto"><span>${label}</span><input type="color" data-bind="fx.${k}" value="${esc(f[k] || '#ffffff')}"></label>${f[k] ? `<button type="button" class="btn btn-sm" data-set="fx.${k}" data-val="">Original colour</button>` : ''}</div>`;
   return `<h1>Frames</h1><p class="hint">Decorate your profile picture and your card.</p>
   <div class="group"><h2>Picture frame</h2><p class="hint">Drawn for a round picture; they also work with the other shapes.</p>${tiles('fx.frame', OPTIONS.frame, (v, l) => `${frameThumb(v)}<span>${esc(l)}</span>`)}
     ${f.frameMedia ? '<p class="notice">Your imported image is used instead. Remove it to go back to the frames above.</p>' : f.frame !== 'none' ? tint('frameColor', 'Main colour') : ''}</div>
-  <div class="group"><h2>Frame effects</h2>${tiles('fx.frameFx', OPTIONS.frameFx)}</div>
   <div class="group"><h2>Your own frame</h2><p class="hint">A square image with a transparent background (PNG, WebP or animated GIF). The picture fills the middle 60%.</p>${picker('fx.frameMedia', 'image', 'Import')}</div>
   <div class="group"><h2>Profile picture shape</h2>${tiles('card.avatarShape', OPTIONS.avatarShape, (v, l) => `<span class="av" style="${avStyle[v]}"></span><span>${esc(l)}</span>`)}</div>
   <div class="group"><h2>Card frame</h2>${tiles('fx.cardFrame', OPTIONS.cardFrame, (v, l) => `${cardFrameThumb(v)}<span>${esc(l)}</span>`)}
     ${f.cardFrame !== 'none' ? tint('cardFrameColor', 'Main colour') : ''}</div>
-  <p class="hint">Animated rings and halos around the picture: ${goto('effects', 'Effects')}</p>`;
+  <div class="group"><h2>Frame effects</h2>${tiles('fx.frameFx', OPTIONS.frameFx)}</div>`;
 };
 
 P.effects = () => {
   const f = S.profile.fx;
-  const g = (title, key, opts, hint = '') => `<div class="group"><h2>${title}</h2>${hint ? `<p class="hint">${hint}</p>` : ''}${tiles('fx.' + key, OPTIONS[opts])}</div>`;
-  return `<h1>Effects</h1><p class="hint">Borders, reflections, ambience and clicks. Everything can be combined; the preview shows the result right away.</p>
-  <div class="group"><h2>Try</h2><div class="row"><button type="button" class="btn btn-sm" data-act="fx-random">${svg(LINK_ICONS.sparkle)}Random mix</button><button type="button" class="btn btn-sm" data-act="fx-off">Turn everything off</button></div>
-    <p class="hint">Don’t like a mix? Undo (Ctrl+Z) takes you back.</p></div>
-  ${g('Card border', 'border', 'fxBorder')}
-  ${g('Card reflection', 'shine', 'fxShine')}
-  ${g('Avatar', 'avatar', 'fxAvatar')}
-  ${g('Links on hover', 'links', 'fxLinks')}
-  ${g('Links and badges at rest', 'idle', 'fxIdle')}
-  ${g('Spotify covers', 'covers', 'fxCovers')}
-  ${g('Background movement', 'bg', 'fxBg')}
-  ${g('Ambience', 'overlay', 'fxOverlay', 'Sits between the background and the card, with the particles.')}
-  ${g('Click effect', 'click', 'fxClick', 'Also works by touch, on phones.')}
-  ${f.click === 'emoji' ? `<div class="group">${field('Emoji', text('fx.emoji', 'maxlength="8" style="max-width:90px;font-size:18px"'))}</div>` : ''}
-  <div class="group"><h2>Effect colour</h2><div class="row" style="align-items:flex-end"><label class="field" style="flex:0 0 auto"><span>Colour</span><input type="color" data-bind="fx.color" value="${esc(f.color || S.profile.card.accent)}"></label>${f.color ? '<button type="button" class="btn btn-sm" data-set="fx.color" data-val="">Original colours</button>' : ''}</div></div>
-  ${g('Performance', 'quality', 'quality', 'Automatic: if the visitor’s device struggles, glass refraction, ambience and some particles are turned off. Lightweight: always off.')}`;
+  return `<h1>Effects</h1><p class="hint">Everything can be combined. The arrows try each choice in the preview.</p>
+  <div class="group"><h2>Card</h2>${opt('Card border', 'fx.border', 'fxBorder')}${opt('Card reflection', 'fx.shine', 'fxShine')}${opt('Profile picture', 'fx.avatar', 'fxAvatar')}</div>
+  <div class="group"><h2>Links and music</h2>${opt('Links on hover', 'fx.links', 'fxLinks')}${opt('Links and badges at rest', 'fx.idle', 'fxIdle')}${opt('Spotify covers', 'fx.covers', 'fxCovers')}</div>
+  <div class="group"><h2>Page</h2>${opt('Background movement', 'fx.bg', 'fxBg')}${opt('Ambience', 'fx.overlay', 'fxOverlay')}${opt('Click effect', 'fx.click', 'fxClick', 'Also works by touch, on phones.')}
+    ${f.click === 'emoji' ? field('Emoji', text('fx.emoji', 'maxlength="8" style="max-width:90px;font-size:18px"')) : ''}
+    <div class="row" style="align-items:center"><label class="field" style="flex:0 0 auto"><span>Effect colour</span><input type="color" data-bind="fx.color" value="${esc(f.color || S.profile.card.accent)}"></label>${f.color ? '<button type="button" class="btn btn-sm" data-set="fx.color" data-val="">Original colours</button>' : ''}</div></div>
+  <div class="group"><h2>Performance</h2><p class="hint">Automatic: if the visitor’s device struggles, glass refraction, ambience and some particles are turned off. Lightweight: always off.</p>${tiles('fx.quality', OPTIONS.quality)}</div>
+  <div class="group"><h2>Try</h2><p class="hint">Don’t like a mix? Undo (Ctrl+Z) takes you back.</p>
+    <div class="row"><button type="button" class="btn btn-sm" data-act="fx-random">${svg(LINK_ICONS.sparkle)}Random mix</button><button type="button" class="btn btn-sm" data-act="fx-off">Turn everything off</button></div></div>`;
 };
 
 P.cursor = () => `<h1>Cursor</h1><p class="hint">Only visible on computers.</p>
-  <div class="group"><h2>Shape</h2>${tiles('cursor.shape', OPTIONS.cursorShape)}
+  <div class="group">${opt('Shape', 'cursor.shape', 'cursorShape')}
     ${S.profile.cursor.shape === 'emoji' ? field('Emoji', text('cursor.emoji', 'maxlength="4" style="max-width:120px;font-size:20px"')) : ''}
-    <div class="row">${color('cursor.color', 'Colour')}</div></div>
-  <div class="group"><h2>Animation</h2>${tiles('cursor.fx', OPTIONS.cursorFx)}</div>`;
+    ${opt('Animation', 'cursor.fx', 'cursorFx')}
+    <div class="row">${color('cursor.color', 'Colour')}</div></div>`;
 
 function trackRow(t, i, len) {
   return `<div class="item" data-i="${i}"><div class="item-head">${handle()}<span class="lead">${t.cover ? `<img src="${mediaUrl(t.cover)}" alt="">` : svg(LINK_ICONS.music)}</span>
@@ -709,18 +703,25 @@ document.addEventListener('submit', async (e) => {
 
 // ---------------- rendering ----------------
 function renderNav() {
-  let group = '';
-  $('nav').innerHTML = PANELS.map(([k, l, ic, g]) => {
-    const head = g !== group ? `<span class="nav-group">${esc((group = g))}</span>` : '';
-    return `${head}<button type="button" data-panel="${k}" aria-current="${S.panel === k}" title="${esc(l)} (Alt+↑/↓ to change section)">${svg(ic)}<span>${esc(l)}</span></button>`;
-  }).join('');
-  $('crumb').textContent = panelLabel(S.panel);
+  const now = sectionOf(S.panel);
+  const pages = PANELS.filter((p) => p[2] === now);
+  $('nav').innerHTML = SECTIONS.map(([k, l, ic]) => `<button type="button" data-section="${k}" aria-current="${k === now}">${svg(ic)}<span>${esc(l)}</span></button>`).join('');
+  $('tabs').innerHTML = pages.length < 2 ? '' : pages.map(([k, l]) => `<button type="button" data-panel="${k}" aria-current="${k === S.panel}" title="Alt+↑ or Alt+↓: previous or next page">${esc(l)}</button>`).join('');
+  $('crumb').textContent = SECTIONS.find((x) => x[0] === now)[1];
 }
 function renderPanel() {
   const el = $('panel');
   const y = el.scrollTop;
+  // The page is redrawn after each choice: the focus goes back to the control being used.
+  const on = el.contains(document.activeElement) ? document.activeElement.dataset : {};
+  const back = ['choice', 'step', 'set', 'bind'].filter((k) => on[k]).map((k) => `[data-${k}="${CSS.escape(on[k])}"]${k === 'set' ? `[data-val="${CSS.escape(on.val)}"]` : ''}`)[0];
   el.innerHTML = P[S.panel]();
+  el.querySelectorAll('.ctl').forEach((c) => {
+    const name = (c.closest('.field')?.querySelector('span') || c.closest('.group')?.querySelector('h2'))?.textContent;
+    if (name) (c.querySelector('select') || c).setAttribute('aria-label', name);
+  });
   el.scrollTo({ top: y, behavior: 'instant' });
+  if (back) el.querySelector(back)?.focus({ preventScroll: true });
   if (S.panel === 'music') checkSpotifyApi();
   if (S.panel === 'github') readGithub();
   $('panel').querySelectorAll('.lang-select').forEach(langSelect);
@@ -769,26 +770,26 @@ $('panel').addEventListener('pointerover', (e) => {
   list.forEach((i) => { i.src = i.dataset.loop; });
   tile.addEventListener('pointerleave', () => list.forEach((i, k) => { i.src = back[k]; }), { once: true });
 });
-let enterTimer = 0;
-function enterPanel() {
-  const el = $('panel');
-  el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
-  clearTimeout(enterTimer);
-  enterTimer = setTimeout(() => el.classList.remove('enter'), 1100);
-}
 function showPanel(k) {
   if (!PANELS.some(([p]) => p === k)) return;
   const wasIntro = S.panel === 'intro';
   S.panel = k;
+  lastPage[sectionOf(k)] = k;
   history.replaceState(null, '', '#' + k);
   renderNav(); renderPanel(); $('panel').scrollTo({ top: 0, behavior: 'instant' });
-  enterPanel();
-  $('nav').querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('tabs').querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (wasIntro || k === 'intro') sendPreview(true);
 }
+// A section opens on the page last used in it.
 $('nav').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-section]');
+  if (b) showPanel(lastPage[b.dataset.section] || PANELS.find((p) => p[2] === b.dataset.section)[0]);
+});
+$('tabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-panel]');
-  if (b) showPanel(b.dataset.panel);
+  if (!b) return;
+  showPanel(b.dataset.panel);
+  $('tabs').querySelector('[aria-current="true"]')?.focus();
 });
 
 // ---------------- settings search (Ctrl+K) ----------------
@@ -798,7 +799,7 @@ const SYNONYMS = [
   ['favicon icon tab', 'tab'], ['nickname username animation status pronouns clock', 'profile'], ['glass liquid transparency tint opacity width radius banner', 'card'],
   ['wallpaper video image pattern', 'background'], ['snow rain stars sakura petals', 'background'],
   ['spotify playlist sound audio', 'music'], ['discord steam social', 'links'], ['github projects repositories repos activity contributions', 'github'], ['order position hide', 'page'],
-  ['password sign out language', 'account'], ['theme restore backup', 'templates'], ['mouse pointer', 'cursor'],
+  ['password sign out language', 'account'], ['theme', 'templates'], ['restore backup', 'backups'], ['mouse pointer', 'cursor'],
   ['intro logo click enter', 'intro'], ['tilt reveal', 'motion'], ['decoration photo avatar pfp border frame', 'frames'],
   ['border shine aurora click smooth performance lag', 'effects'], ['css export import json reset language', 'advanced'],
 ];
@@ -817,7 +818,7 @@ function buildFindIndex() {
     out.push({ k, gi: -1, label: tr(label), ctx: 'Open this page', key: norm(tr(label) + ' ' + SYNONYMS.filter(([, sk]) => sk === k).map(([w]) => w).join(' ')) });
     doc.querySelectorAll('.group').forEach((g, gi) => {
       const title = g.querySelector('h2')?.textContent.trim() || '';
-      const els = [...g.querySelectorAll('h2, .field > span:first-child, .switch .label, .tile span:last-child, .chip')];
+      const els = [...g.querySelectorAll('h2, .field > span:first-child, .switch .label, .tile span:last-child, .seg button, .stepper option, .chip')];
       for (const e of els) {
         const t = e.textContent.trim().replace(/\s*\(.*\)$/, '');
         if (t.length < 3 || NOISE.has(norm(t))) continue;
@@ -860,12 +861,12 @@ function goFind(r) {
   if (r.gi < 0) return;
   const g = $('panel').querySelectorAll('.group')[r.gi];
   if (!g) return;
-  const target = [...g.querySelectorAll('h2, .field > span:first-child, .switch .label, .tile span:last-child, .chip')]
+  const target = [...g.querySelectorAll('h2, .field > span:first-child, .switch .label, .tile span:last-child, .seg button, .stepper option, .chip')]
     .find((e) => e.textContent.trim().replace(/\s*\(.*\)$/, '') === r.label);
-  const box = target?.closest('.field, .switch, .tile, .chip') || g;
+  const box = target?.closest('.tile, .chip, .switch, .field') || g;
   setTimeout(() => {
     g.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    for (const el of new Set([g, box])) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); }
+    for (const el of [box]) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); }
   }, 30);
 }
 $('find').addEventListener('focus', () => { buildFindIndex(); renderFind(); });
@@ -967,14 +968,28 @@ const newSubItem = (path) => {
   return '';
 };
 
+const animates = (path) => /^(card\.reveal|intro\.)/.test(path);
+panel.addEventListener('change', (e) => {
+  const path = e.target.dataset.choice;
+  if (!path) return;
+  setPath(S.profile, path, e.target.value);
+  changed({ rerender: true, animate: animates(path) });
+});
 panel.addEventListener('click', async (e) => {
+  const step = e.target.closest('[data-step]');
+  if (step) {
+    const list = step.parentElement.querySelector('select');
+    list.selectedIndex = (list.selectedIndex + (step.dataset.step.endsWith('-1') ? -1 : 1) + list.length) % list.length;
+    list.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
   const g = e.target.closest('[data-goto]');
   if (g) { showPanel(g.dataset.goto); return; }
   const set = e.target.closest('[data-set]');
   if (set) {
     const cur = getPath(S.profile, set.dataset.set);
     setPath(S.profile, set.dataset.set, typeof cur === 'number' ? Number(set.dataset.val) : set.dataset.val);
-    changed({ rerender: true, animate: /^(card\.reveal|intro\.)/.test(set.dataset.set) });
+    changed({ rerender: true, animate: animates(set.dataset.set) });
     return;
   }
   const b = e.target.closest('[data-act]');
@@ -1403,7 +1418,6 @@ async function boot() {
   if (PANELS.some(([k]) => k === fromHash)) S.panel = fromHash;
   renderNav();
   renderPanel();
-  enterPanel();
   paintHistory();
   sendPreview(true);
 }

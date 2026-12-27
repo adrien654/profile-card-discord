@@ -75,9 +75,9 @@ A card started this way is only visible on your computer. To share it, put it on
 
 ## The dashboard
 
-| Templates | Card style |
+| Templates | Card |
 |---|---|
-| ![Templates page](docs/crm-templates.jpg) | ![Card style page](docs/crm-style.jpg) |
+| ![Templates page](docs/crm-templates.jpg) | ![Card page](docs/crm-style.jpg) |
 | **Effects** | **Background and particles** |
 | ![Effects page](docs/crm-effects.jpg) | ![Background page](docs/crm-background.jpg) |
 
