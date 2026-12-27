@@ -23,7 +23,7 @@ Il faut deux comptes gratuits : [GitHub](https://github.com/signup) et [Cloudfla
 
 1. Cliquez sur le bouton ci-dessus et connectez-vous à Cloudflare.
 
-   <img src="docs/install-1.jpg" width="560" alt="Le bouton Deploy to Cloudflare dans cette page">
+   <img src="docs/install-button.jpg" width="560" alt="Le bouton Deploy to Cloudflare dans cette page">
 
 2. Reliez votre compte GitHub quand c’est demandé. Cloudflare y dépose une copie du projet.
 3. Donnez un nom court à votre site : il fera partie de son adresse.
