@@ -159,7 +159,6 @@
  "Move up": "نقل لأعلى",
  "Move down": "نقل لأسفل",
  "Drag to reorder": "اسحب لإعادة الترتيب",
- "Views per day over the last 14 days": "المشاهدات يوميًا خلال آخر 14 يومًا",
  "Delete the backup": "حذف النسخة الاحتياطية",
  "My site": "موقعي",
  "Delete this file": "حذف هذا الملف",
@@ -823,7 +822,6 @@
  "in total": "إجمالًا",
  "over 7 days": "خلال 7 أيام",
  "today": "اليوم",
- "No views in the last 14 days. Share your card to get some.": "لا مشاهدات خلال آخر 14 يومًا. شارك بطاقتك لتحصل عليها.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "يغيّر القالب المظهر ولا يغيّر محتواك أبدًا. يُحفظ المظهر الحالي في الإعدادات، النسخ الاحتياطية.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "تُستخدم أيضًا أيقونةً لعلامة تبويب المتصفح. يُضبط شكلها في المظهر، الإطارات.",
  "No links yet. Pick an app below.": "لا روابط بعد. اختر تطبيقًا في الأسفل.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "المقاطع: {0}.",
  "Files: {0}.": "الملفات: {0}.",
  "Long page, blocks: {0}.": "صفحة طويلة، الكتل: {0}.",
- "Type": "النوع"
+ "Type": "النوع",
+ "{0} days": "{0} يومًا",
+ "Period": "الفترة",
+ "No views over this period. Share your card to get some.": "لا مشاهدات خلال هذه الفترة. شارك بطاقتك لتحصل عليها.",
+ "The look of this area. Your visitors do not see it.": "مظهر هذه المساحة. لا يراه زوّارك.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "تظهر في علامة تبويب المتصفح وفي القائمة. الصورة المربعة هي الأنسب.",
+ "Buttons, links and selection.": "الأزرار والروابط والتحديد.",
+ "Secondary colour": "اللون الثانوي",
+ "Switches, sliders and views curve.": "المفاتيح وأشرطة التمرير ومنحنى المشاهدات.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "تُفتَّح الألوان أو تُغمَّق قليلًا عند الحاجة لتبقى النصوص مقروءة في المظهرين."
 }

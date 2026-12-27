@@ -159,7 +159,6 @@
  "Move up": "Mover para cima",
  "Move down": "Mover para baixo",
  "Drag to reorder": "Arraste para reordenar",
- "Views per day over the last 14 days": "Visualizações por dia nos últimos 14 dias",
  "Delete the backup": "Excluir o backup",
  "My site": "Meu site",
  "Delete this file": "Excluir este arquivo",
@@ -823,7 +822,6 @@
  "in total": "no total",
  "over 7 days": "em 7 dias",
  "today": "hoje",
- "No views in the last 14 days. Share your card to get some.": "Nenhuma visualização nos últimos 14 dias. Compartilhe seu cartão para conseguir.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "Um modelo muda a aparência, nunca o seu conteúdo. A aparência atual fica guardada em Configurações, Backups.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "Também é usada como ícone da aba do navegador. A forma é definida em Aparência, Molduras.",
  "No links yet. Pick an app below.": "Nenhum link ainda. Escolha um aplicativo abaixo.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "Faixas: {0}.",
  "Files: {0}.": "Arquivos: {0}.",
  "Long page, blocks: {0}.": "Página longa, blocos: {0}.",
- "Type": "Tipo"
+ "Type": "Tipo",
+ "{0} days": "{0} dias",
+ "Period": "Período",
+ "No views over this period. Share your card to get some.": "Nenhuma visualização neste período. Compartilhe seu cartão para conseguir.",
+ "The look of this area. Your visitors do not see it.": "A aparência desta área. Seus visitantes não a veem.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "Aparece na aba do navegador e no menu. Uma imagem quadrada fica melhor.",
+ "Buttons, links and selection.": "Botões, links e seleção.",
+ "Secondary colour": "Cor secundária",
+ "Switches, sliders and views curve.": "Interruptores, controles deslizantes e curva de visualizações.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "As cores são um pouco clareadas ou escurecidas quando necessário, para que os textos fiquem legíveis nos dois temas."
 }

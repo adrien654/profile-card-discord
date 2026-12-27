@@ -159,7 +159,6 @@
  "Move up": "Yukarı taşı",
  "Move down": "Aşağı taşı",
  "Drag to reorder": "Sıralamak için sürükle",
- "Views per day over the last 14 days": "Son 14 günde günlük görüntülenme",
  "Delete the backup": "Yedeği sil",
  "My site": "Sitem",
  "Delete this file": "Bu dosyayı sil",
@@ -823,7 +822,6 @@
  "in total": "toplam",
  "over 7 days": "7 günde",
  "today": "bugün",
- "No views in the last 14 days. Share your card to get some.": "Son 14 günde görüntülenme yok. Görüntülenmek için kartını paylaş.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "Şablon görünümü değiştirir, içeriğini asla değiştirmez. Mevcut görünüm Ayarlar, Yedekler bölümünde saklanır.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "Tarayıcı sekmesinin simgesi olarak da kullanılır. Şekli Görünüm, Çerçeveler bölümünden ayarlanır.",
  "No links yet. Pick an app below.": "Henüz bağlantı yok. Aşağıdan bir uygulama seç.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "Parçalar: {0}.",
  "Files: {0}.": "Dosyalar: {0}.",
  "Long page, blocks: {0}.": "Uzun sayfa, bloklar: {0}.",
- "Type": "Tür"
+ "Type": "Tür",
+ "{0} days": "{0} gün",
+ "Period": "Dönem",
+ "No views over this period. Share your card to get some.": "Bu dönemde görüntülenme yok. Görüntülenmek için kartını paylaş.",
+ "The look of this area. Your visitors do not see it.": "Bu alanın görünümü. Ziyaretçilerin bunu görmez.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "Tarayıcı sekmesinde ve menüde gösterilir. Kare bir görsel en iyisidir.",
+ "Buttons, links and selection.": "Düğmeler, bağlantılar ve seçim.",
+ "Secondary colour": "İkinci renk",
+ "Switches, sliders and views curve.": "Anahtarlar, kaydırıcılar ve görüntülenme eğrisi.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "Metinler iki temada da okunabilsin diye renkler gerektiğinde biraz açılır veya koyulaştırılır."
 }

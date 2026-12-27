@@ -159,7 +159,6 @@
  "Move up": "Monter",
  "Move down": "Descendre",
  "Drag to reorder": "Glisser pour réordonner",
- "Views per day over the last 14 days": "Vues par jour sur les 14 derniers jours",
  "Delete the backup": "Supprimer la sauvegarde",
  "My site": "Mon site",
  "Delete this file": "Supprimer ce fichier",
@@ -823,7 +822,6 @@
  "in total": "au total",
  "over 7 days": "sur 7 jours",
  "today": "aujourd’hui",
- "No views in the last 14 days. Share your card to get some.": "Aucune vue ces 14 derniers jours. Partagez votre carte pour en avoir.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "Un modèle change l’apparence, jamais votre contenu. L’apparence actuelle est gardée dans Réglages, Sauvegardes.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "Elle sert aussi d’icône dans l’onglet du navigateur. Sa forme se règle dans Apparence, Cadres.",
  "No links yet. Pick an app below.": "Aucun lien pour l’instant. Choisissez une application ci-dessous.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "Titres : {0}.",
  "Files: {0}.": "Fichiers : {0}.",
  "Long page, blocks: {0}.": "Page longue, blocs : {0}.",
- "Type": "Type"
+ "Type": "Type",
+ "{0} days": "{0} jours",
+ "Period": "Période",
+ "No views over this period. Share your card to get some.": "Aucune vue sur cette période. Partagez votre carte pour en avoir.",
+ "The look of this area. Your visitors do not see it.": "L’apparence de cet espace. Vos visiteurs ne la voient pas.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "Affichée dans l’onglet du navigateur et en haut du menu. Une image carrée convient le mieux.",
+ "Buttons, links and selection.": "Boutons, liens et sélection.",
+ "Secondary colour": "Couleur secondaire",
+ "Switches, sliders and views curve.": "Interrupteurs, curseurs et courbe des vues.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "Les couleurs sont un peu éclaircies ou foncées si besoin, pour que les textes restent lisibles dans les deux thèmes."
 }

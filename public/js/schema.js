@@ -227,6 +227,7 @@ export function defaultProfile(username = '') {
     cursor: { shape: 'system', emoji: '✦', fx: 'none', color: '#ffffff' },
     audio: { enabled: false, tracks: [], autoplay: true, volume: 0.6, loop: true },
     spotify: { type: '', id: '', compact: false },
+    crm: { icon: '', a: '', b: '' }, // the dashboard itself: icon, main and secondary colours ('' = original)
     github: { user: '', graph: true, repos: true, max: 4, sort: 'stars', forks: false, color: 'green', hidden: [] },
     layout: { mode: 'card', hint: true },
     sections: [],
@@ -428,6 +429,7 @@ export function sanitizeProfile(input, username = '', owned = null, { drafts = f
       })).filter((t) => t.media),
     },
     spotify: { type: spOk ? spo.type : '', id: spOk ? spo.id : '', compact: bool(spo.compact, false) },
+    crm: { icon: m(obj(p.crm).icon), a: color(obj(p.crm).a, ''), b: color(obj(p.crm).b, '') },
     github: {
       user: parseGithub(gh.user), graph: bool(gh.graph, true), repos: bool(gh.repos, true), max: int(gh.max, 1, 12, D.github.max),
       sort: oneOf(gh.sort, keys('githubSort'), D.github.sort), forks: bool(gh.forks, false), color: oneOf(gh.color, keys('githubColor'), D.github.color),

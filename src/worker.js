@@ -250,8 +250,9 @@ async function loadProfile(env, user, { drafts = false } = {}) {
 function publicProfile(p) {
   const shown = (k) => p.card.items.some((i) => i.k === k && i.on);
   const sections = p.layout.mode === 'long' ? p.sections.filter((s) => s.on) : [];
+  const { crm, ...rest } = p; // the dashboard's own colours and icon stay with the owner
   return {
-    ...p, sections,
+    ...rest, sections,
     bio: shown('bio') ? p.bio : '',
     badges: shown('badges') ? p.badges : [],
     links: shown('links') || sections.some((s) => s.type === 'links') ? p.links : [],
@@ -748,7 +749,7 @@ async function api(req, env, url, ctx) {
       env.DB.prepare('SELECT key, kind, mime, size, name, created_at FROM media WHERE user_id = ? ORDER BY created_at DESC').bind(user.id).all(),
       quotaInfo(env, user.id),
       env.DB.prepare('SELECT updated_at FROM profiles WHERE user_id = ?').bind(user.id).first(),
-      viewStats(env, user.id, 14),
+      viewStats(env, user.id, 90),
     ]);
     return json({
       user, profile, media: media.results, quota, updatedAt: meta?.updated_at || null, views,

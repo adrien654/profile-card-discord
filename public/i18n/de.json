@@ -159,7 +159,6 @@
  "Move up": "Nach oben",
  "Move down": "Nach unten",
  "Drag to reorder": "Zum Sortieren ziehen",
- "Views per day over the last 14 days": "Aufrufe pro Tag in den letzten 14 Tagen",
  "Delete the backup": "Sicherung löschen",
  "My site": "Meine Website",
  "Delete this file": "Diese Datei löschen",
@@ -823,7 +822,6 @@
  "in total": "insgesamt",
  "over 7 days": "in 7 Tagen",
  "today": "heute",
- "No views in the last 14 days. Share your card to get some.": "Keine Aufrufe in den letzten 14 Tagen. Teile deine Karte, um welche zu bekommen.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "Eine Vorlage ändert das Aussehen, nie deine Inhalte. Das aktuelle Aussehen wird unter Einstellungen, Sicherungen aufbewahrt.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "Es dient auch als Symbol im Browser-Tab. Die Form stellst du unter Aussehen, Rahmen ein.",
  "No links yet. Pick an app below.": "Noch keine Links. Wähle unten eine App.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "Titel: {0}.",
  "Files: {0}.": "Dateien: {0}.",
  "Long page, blocks: {0}.": "Lange Seite, Blöcke: {0}.",
- "Type": "Typ"
+ "Type": "Typ",
+ "{0} days": "{0} Tage",
+ "Period": "Zeitraum",
+ "No views over this period. Share your card to get some.": "Keine Aufrufe in diesem Zeitraum. Teile deine Karte, um welche zu bekommen.",
+ "The look of this area. Your visitors do not see it.": "Das Aussehen dieses Bereichs. Deine Besucher sehen es nicht.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "Erscheint im Browser-Tab und im Menü. Ein quadratisches Bild passt am besten.",
+ "Buttons, links and selection.": "Schaltflächen, Links und Auswahl.",
+ "Secondary colour": "Zweitfarbe",
+ "Switches, sliders and views curve.": "Schalter, Regler und Aufrufkurve.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "Die Farben werden bei Bedarf etwas aufgehellt oder abgedunkelt, damit Texte in beiden Designs lesbar bleiben."
 }

@@ -87,3 +87,15 @@ test('media: upload, partial read, deletion', async () => {
   assert.equal((await visitor('GET', '/m/' + media.key)).status, 404);
   assert.equal((await call('GET', '/api/me')).json.profile.avatar, '');
 });
+
+test('dashboard colours and icon: kept for the owner only', async () => {
+  const saved = await edit((p) => { p.crm = { icon: 'aaaaaaaaaaaaaaaaaaaa.png', a: '#12AB34', b: 'red;}' }; });
+  assert.deepEqual(saved.crm, { icon: '', a: '#12ab34', b: '' });
+  for (const url of ['/', '/api/public/me']) assert.ok(!/"crm"|#12ab34/.test((await visitor('GET', url)).text), url);
+});
+
+test('views: 90 days, whatever was counted', async () => {
+  const { views } = (await call('GET', '/api/me')).json;
+  assert.equal(views.days.length, 90);
+  assert.equal(views.days.at(-1).day, new Date().toISOString().slice(0, 10));
+});

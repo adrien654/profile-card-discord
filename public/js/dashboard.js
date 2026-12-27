@@ -5,6 +5,7 @@ import { TEMPLATES, applyTemplate, ownBackground } from './templates.js';
 import { animateTitle } from './tabtitle.js';
 import { PARTICLE_COLORS } from './particles.js';
 import { frameThumb, cardFrameThumb } from './frames.js';
+import { chartHtml, wireChart } from './views-chart.js';
 import { tr, lang, translateDom, initI18n, langSelect, LANGS } from './i18n.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,7 +23,7 @@ const PANELS = [
   ['templates', 'Templates', 'look'], ['card', 'Card', 'look'], ['frames', 'Frames', 'look'], ['background', 'Background', 'look'], ['intro', 'Welcome screen', 'look'],
   ['motion', 'Movement', 'anim'], ['effects', 'Effects', 'anim'], ['cursor', 'Cursor', 'anim'], ['tab', 'Browser tab', 'anim'],
   ['media', 'Media', 'files'],
-  ['account', 'Account', 'settings'], ['advanced', 'Advanced', 'settings'], ['backups', 'Backups', 'settings'],
+  ['account', 'Account', 'settings'], ['crm', 'Dashboard', 'settings'], ['advanced', 'Advanced', 'settings'], ['backups', 'Backups', 'settings'],
 ];
 const sectionOf = (k) => PANELS.find((p) => p[0] === k)[2];
 const lastPage = {};
@@ -97,6 +98,7 @@ document.addEventListener('keydown', (e) => {
 
 function changed({ rerender = false, animate = false, history = true } = {}) {
   edits++;
+  window.cardLook(S.profile.crm);
   if (history) { clearTimeout(H.timer); H.timer = setTimeout(commitHistory, 600); }
   if (rerender) renderPanel(); else if (S.panel === 'tab') tabDemo();
   clearTimeout(previewTimer);
@@ -232,15 +234,19 @@ P.overview = () => {
 };
 
 const nf = (n) => new Intl.NumberFormat(lang()).format(n || 0);
+// Views: 7, 30 or 90 days.
+S.span = 30;
+const viewDays = () => (S.views.days || []).slice(-S.span);
+const dayText = (d) => new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
+const CHART = { date: dayText, num: (n) => nf(n), label: 'Views per day' };
 function viewsGroup() {
-  const days = S.views.days || [];
-  const max = Math.max(1, ...days.map((d) => d.n));
+  const all = S.views.days || []; const days = viewDays();
+  const sum = (n) => nf(all.slice(-n).reduce((t, d) => t + d.n, 0));
   const idx = S.profile.card.items.findIndex((i) => i.k === 'views');
-  const fmtDay = (d) => new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
-  return `<div class="group"><h2>Views</h2>
-    <dl class="views-sum"><div><dt>in total</dt><dd>${nf(S.views.total)}</dd></div><div><dt>over 7 days</dt><dd>${nf(days.slice(-7).reduce((n, d) => n + d.n, 0))}</dd></div><div><dt>today</dt><dd>${nf(days.at(-1)?.n)}</dd></div></dl>
-    ${days.every((d) => !d.n) ? '<p class="empty">No views in the last 14 days. Share your card to get some.</p>' : `<div class="views-chart" role="img" aria-label="Views per day over the last 14 days">${days.map((d, i) => `<div class="bar ${i === days.length - 1 ? 'today' : ''}" title="${fmtDay(d.day)} : ${nf(d.n)}"><i style="height:${Math.max(2, Math.round((d.n / max) * 100))}%"></i><span>${(days.length - 1 - i) % 2 === 0 ? fmtDay(d.day).replace('.', '') : ''}</span></div>`).join('')}</div>`}
-    <table class="sr"><caption>Views per day</caption><tbody>${days.map((d) => `<tr><th scope="row">${fmtDay(d.day)}</th><td>${d.n}</td></tr>`).join('')}</tbody></table>
+  return `<div class="group"><div class="views-head"><h2>Views</h2><div class="seg" role="group" aria-label="Period">${[7, 30, 90].map((n) => `<button type="button" data-act="span" data-n="${n}" aria-pressed="${S.span === n}">${n} days</button>`).join('')}</div></div>
+    <dl class="views-sum"><div><dt>in total</dt><dd>${nf(S.views.total)}</dd></div><div><dt>over 7 days</dt><dd>${sum(7)}</dd></div><div><dt>today</dt><dd>${sum(1)}</dd></div></dl>
+    ${days.every((d) => !d.n) ? '<p class="empty">No views over this period. Share your card to get some.</p>' : chartHtml(days, CHART)}
+    <table class="sr"><caption>Views per day</caption><tbody>${days.map((d) => `<tr><th scope="row">${dayText(d.day)}</th><td>${d.n}</td></tr>`).join('')}</tbody></table>
     <p class="hint">A visitor counts once a day. Your own visits and bots are not counted.</p>
     ${idx >= 0 ? toggle(`card.items.${idx}.on`, 'Show the number of views on the card', 'The total is shown discreetly. Its position is set in Layout.') : ''}</div>`;
 }
@@ -262,6 +268,15 @@ P.templates = () => {
   <div class="tpl-grid">${TEMPLATES.map((t) => `<article class="tpl ${cur?.id === t.id ? 'current' : ''}">${tplVisual(t)}
     <div class="tpl-body"><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>
       ${cur?.id === t.id ? '<span class="pill on">Applied</span>' : `<div><button type="button" class="btn btn-sm" data-act="apply-tpl" data-id="${t.id}">Apply</button></div>`}</div></article>`).join('')}</div>`;
+};
+
+P.crm = () => {
+  const c = S.profile.crm;
+  const pick = (k, label, hint) => `<div class="field"><span>${label}</span><div class="row" style="align-items:center"><input type="color" data-bind="crm.${k}" value="${esc(c[k] || c.a || '#2452c2')}" aria-label="${label}">${c[k] ? `<button type="button" class="btn btn-sm" data-set="crm.${k}" data-val="">Original colour</button>` : ''}</div><span class="hint">${hint}</span></div>`;
+  return `<h1>Dashboard</h1><p class="hint">The look of this area. Your visitors do not see it.</p>
+  <div class="group"><h2>Icon</h2>${picker('crm.icon', 'image')}<p class="hint">Shown in the browser tab of the dashboard and in the menu. A square image works best.</p></div>
+  <div class="group"><h2>Colours</h2>${pick('a', 'Main colour', 'Buttons, links and selection.')}${pick('b', 'Secondary colour', 'Switches, sliders and views curve.')}
+    <p class="hint">Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.</p></div>`;
 };
 
 P.backups = () => `<h1>Backups</h1>${snapsGroup()}`;
@@ -724,6 +739,7 @@ function renderPanel() {
   if (back) el.querySelector(back)?.focus({ preventScroll: true });
   if (S.panel === 'music') checkSpotifyApi();
   if (S.panel === 'github') readGithub();
+  if (S.panel === 'overview') wireChart(el.querySelector('[data-chart]'), viewDays(), CHART);
   $('panel').querySelectorAll('.lang-select').forEach(langSelect);
   tabDemo();
 }
@@ -799,7 +815,7 @@ const SYNONYMS = [
   ['favicon icon tab', 'tab'], ['nickname username animation status pronouns clock', 'profile'], ['glass liquid transparency tint opacity width radius banner', 'card'],
   ['wallpaper video image pattern', 'background'], ['snow rain stars sakura petals', 'background'],
   ['spotify playlist sound audio', 'music'], ['discord steam social', 'links'], ['github projects repositories repos activity contributions', 'github'], ['order position hide', 'page'],
-  ['password sign out language', 'account'], ['theme', 'templates'], ['restore backup', 'backups'], ['mouse pointer', 'cursor'],
+  ['password sign out language', 'account'], ['theme', 'templates'], ['restore backup', 'backups'], ['favicon icon logo color colour accent theme dashboard crm', 'crm'], ['mouse pointer', 'cursor'],
   ['intro logo click enter', 'intro'], ['tilt reveal', 'motion'], ['decoration photo avatar pfp border frame', 'frames'],
   ['border shine aurora click smooth performance lag', 'effects'], ['css export import json reset language', 'advanced'],
 ];
@@ -968,6 +984,8 @@ const newSubItem = (path) => {
   return '';
 };
 
+// The reset button appears once a colour has been chosen (not while the colour window is open: it would close).
+panel.addEventListener('change', (e) => { if (e.target.type === 'color') renderPanel(); });
 const animates = (path) => /^(card\.reveal|intro\.)/.test(path);
 panel.addEventListener('change', (e) => {
   const path = e.target.dataset.choice;
@@ -1161,6 +1179,7 @@ panel.addEventListener('click', async (e) => {
       changed({ rerender: true, animate: true });
       return;
     }
+    case 'span': S.span = +b.dataset.n; renderPanel(); return;
     case 'logout': logout(); return;
     case 'pw-cancel': S.pwStep = 'form'; renderPanel(); return;
   }
@@ -1400,6 +1419,7 @@ async function boot() {
   const me = await api('/api/me');
   Object.assign(S, { user: me.user, profile: me.profile, media: me.media, quota: me.quota, updatedAt: me.updatedAt, views: me.views || S.views });
   H.last = JSON.stringify(S.profile);
+  window.cardLook(S.profile.crm);
   $('undo').innerHTML = svg(UI.undo);
   $('redo').innerHTML = svg(UI.redo);
   setPublicUrl();

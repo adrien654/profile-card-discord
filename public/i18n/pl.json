@@ -159,7 +159,6 @@
  "Move up": "W górę",
  "Move down": "W dół",
  "Drag to reorder": "Przeciągnij, aby zmienić kolejność",
- "Views per day over the last 14 days": "Wyświetlenia dziennie w ostatnich 14 dniach",
  "Delete the backup": "Usuń kopię",
  "My site": "Moja strona",
  "Delete this file": "Usuń ten plik",
@@ -823,7 +822,6 @@
  "in total": "łącznie",
  "over 7 days": "w ciągu 7 dni",
  "today": "dzisiaj",
- "No views in the last 14 days. Share your card to get some.": "Brak wyświetleń w ostatnich 14 dniach. Udostępnij swoją kartę, aby je zdobyć.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "Szablon zmienia wygląd, nigdy treść. Obecny wygląd jest zachowywany w sekcji Ustawienia, Kopie zapasowe.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "Służy też jako ikona karty przeglądarki. Kształt ustawisz w sekcji Wygląd, Ramki.",
  "No links yet. Pick an app below.": "Nie ma jeszcze linków. Wybierz aplikację poniżej.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "Utwory: {0}.",
  "Files: {0}.": "Pliki: {0}.",
  "Long page, blocks: {0}.": "Długa strona, bloki: {0}.",
- "Type": "Typ"
+ "Type": "Typ",
+ "{0} days": "{0} dni",
+ "Period": "Okres",
+ "No views over this period. Share your card to get some.": "Brak wyświetleń w tym okresie. Udostępnij swoją kartę, aby je zdobyć.",
+ "The look of this area. Your visitors do not see it.": "Wygląd tego panelu. Odwiedzający go nie widzą.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "Widoczna na karcie przeglądarki i w menu. Najlepiej sprawdza się kwadratowy obraz.",
+ "Buttons, links and selection.": "Przyciski, linki i zaznaczenie.",
+ "Secondary colour": "Drugi kolor",
+ "Switches, sliders and views curve.": "Przełączniki, suwaki i krzywa wyświetleń.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "W razie potrzeby kolory są lekko rozjaśniane lub przyciemniane, aby teksty były czytelne w obu motywach."
 }

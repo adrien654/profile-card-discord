@@ -159,7 +159,6 @@
  "Move up": "上へ",
  "Move down": "下へ",
  "Drag to reorder": "ドラッグして並べ替え",
- "Views per day over the last 14 days": "過去14日間の1日ごとの閲覧数",
  "Delete the backup": "バックアップを削除",
  "My site": "私のサイト",
  "Delete this file": "このファイルを削除",
@@ -823,7 +822,6 @@
  "in total": "合計",
  "over 7 days": "7日間",
  "today": "今日",
- "No views in the last 14 days. Share your card to get some.": "過去14日間の閲覧はありません。カードを共有してみましょう。",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "テンプレートは見た目だけを変え、内容は変えません。現在の見た目は「設定」の「バックアップ」に保存されます。",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "ブラウザタブのアイコンにも使われます。形は「見た目」の「フレーム」で設定します。",
  "No links yet. Pick an app below.": "リンクはまだありません。下からアプリを選んでください。",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "曲：{0}。",
  "Files: {0}.": "ファイル：{0}。",
  "Long page, blocks: {0}.": "長いページ、ブロック：{0}。",
- "Type": "種類"
+ "Type": "種類",
+ "{0} days": "{0}日間",
+ "Period": "期間",
+ "No views over this period. Share your card to get some.": "この期間の閲覧はありません。カードを共有してみましょう。",
+ "The look of this area. Your visitors do not see it.": "この画面の見た目です。訪問者には見えません。",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "ブラウザのタブとメニューに表示されます。正方形の画像がおすすめです。",
+ "Buttons, links and selection.": "ボタン、リンク、選択中の項目。",
+ "Secondary colour": "サブカラー",
+ "Switches, sliders and views curve.": "スイッチ、スライダー、閲覧数の曲線。",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "どちらのテーマでも文字が読めるよう、必要に応じて色を少し明るく、または暗くします。"
 }

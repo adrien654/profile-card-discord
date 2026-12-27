@@ -159,7 +159,6 @@
  "Move up": "Выше",
  "Move down": "Ниже",
  "Drag to reorder": "Перетащите, чтобы изменить порядок",
- "Views per day over the last 14 days": "Просмотры по дням за последние 14 дней",
  "Delete the backup": "Удалить копию",
  "My site": "Мой сайт",
  "Delete this file": "Удалить этот файл",
@@ -823,7 +822,6 @@
  "in total": "всего",
  "over 7 days": "за 7 дней",
  "today": "сегодня",
- "No views in the last 14 days. Share your card to get some.": "За последние 14 дней просмотров нет. Поделитесь карточкой, чтобы они появились.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "Шаблон меняет внешний вид, но не содержимое. Текущий вид сохраняется в разделе «Настройки», «Резервные копии».",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "Оно служит и значком вкладки браузера. Форма задаётся в разделе «Внешний вид», «Рамки».",
  "No links yet. Pick an app below.": "Ссылок пока нет. Выберите приложение ниже.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "Треки: {0}.",
  "Files: {0}.": "Файлы: {0}.",
  "Long page, blocks: {0}.": "Длинная страница, блоки: {0}.",
- "Type": "Тип"
+ "Type": "Тип",
+ "{0} days": "{0} дн.",
+ "Period": "Период",
+ "No views over this period. Share your card to get some.": "За этот период просмотров нет. Поделитесь карточкой, чтобы они появились.",
+ "The look of this area. Your visitors do not see it.": "Внешний вид этого раздела. Ваши посетители его не видят.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "Показывается на вкладке браузера и в меню. Лучше всего подходит квадратное изображение.",
+ "Buttons, links and selection.": "Кнопки, ссылки и выделение.",
+ "Secondary colour": "Дополнительный цвет",
+ "Switches, sliders and views curve.": "Переключатели, ползунки и кривая просмотров.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "При необходимости цвета немного осветляются или затемняются, чтобы тексты читались в обеих темах."
 }

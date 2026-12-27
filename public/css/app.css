@@ -17,6 +17,8 @@ h1, p { margin: 0; }
 ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--text-main); }
 
 .logo { position: fixed; top: 14px; left: 24px; display: grid; place-items: center; width: 40px; height: 40px; background: var(--accent); color: var(--on-accent); border-radius: 8px; font-size: 15px; font-weight: 700; letter-spacing: -.04em; line-height: 1; user-select: none; }
+.logo.has-icon { display: block; background: none; }
+.logo img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; display: block; }
 
 .theme-toggle { position: fixed; top: 14px; right: 20px; z-index: 10; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-muted); cursor: pointer; }
 .theme-toggle:hover { color: var(--text-main); background: var(--surface); }

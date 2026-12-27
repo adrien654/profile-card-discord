@@ -159,7 +159,6 @@
  "Move up": "Omhoog",
  "Move down": "Omlaag",
  "Drag to reorder": "Sleep om te ordenen",
- "Views per day over the last 14 days": "Weergaven per dag in de laatste 14 dagen",
  "Delete the backup": "Back-up verwijderen",
  "My site": "Mijn site",
  "Delete this file": "Dit bestand verwijderen",
@@ -823,7 +822,6 @@
  "in total": "in totaal",
  "over 7 days": "in 7 dagen",
  "today": "vandaag",
- "No views in the last 14 days. Share your card to get some.": "Geen weergaven in de afgelopen 14 dagen. Deel je kaart om er te krijgen.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "Een sjabloon verandert het uiterlijk, nooit je inhoud. Het huidige uiterlijk wordt bewaard in Instellingen, Back-ups.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "Hij wordt ook gebruikt als pictogram van het browsertabblad. De vorm stel je in bij Uiterlijk, Kaders.",
  "No links yet. Pick an app below.": "Nog geen links. Kies hieronder een app.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "Nummers: {0}.",
  "Files: {0}.": "Bestanden: {0}.",
  "Long page, blocks: {0}.": "Lange pagina, blokken: {0}.",
- "Type": "Type"
+ "Type": "Type",
+ "{0} days": "{0} dagen",
+ "Period": "Periode",
+ "No views over this period. Share your card to get some.": "Geen weergaven in deze periode. Deel je kaart om er te krijgen.",
+ "The look of this area. Your visitors do not see it.": "Het uiterlijk van deze omgeving. Je bezoekers zien het niet.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "Te zien in het browsertabblad en in het menu. Een vierkante afbeelding werkt het best.",
+ "Buttons, links and selection.": "Knoppen, links en selectie.",
+ "Secondary colour": "Tweede kleur",
+ "Switches, sliders and views curve.": "Schakelaars, schuifregelaars en weergavencurve.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "Kleuren worden zo nodig iets lichter of donkerder gemaakt, zodat teksten in beide thema’s leesbaar blijven."
 }

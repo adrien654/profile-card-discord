@@ -159,7 +159,6 @@
  "Move up": "Sposta su",
  "Move down": "Sposta giù",
  "Drag to reorder": "Trascina per riordinare",
- "Views per day over the last 14 days": "Visite al giorno negli ultimi 14 giorni",
  "Delete the backup": "Elimina il backup",
  "My site": "Il mio sito",
  "Delete this file": "Elimina questo file",
@@ -823,7 +822,6 @@
  "in total": "in totale",
  "over 7 days": "in 7 giorni",
  "today": "oggi",
- "No views in the last 14 days. Share your card to get some.": "Nessuna visita negli ultimi 14 giorni. Condividi la tua card per averne.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "Un modello cambia l’aspetto, mai i tuoi contenuti. L’aspetto attuale viene conservato in Impostazioni, Backup.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "Viene usata anche come icona della scheda del browser. La forma si imposta in Aspetto, Cornici.",
  "No links yet. Pick an app below.": "Ancora nessun link. Scegli un’app qui sotto.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "Brani: {0}.",
  "Files: {0}.": "File: {0}.",
  "Long page, blocks: {0}.": "Pagina lunga, blocchi: {0}.",
- "Type": "Tipo"
+ "Type": "Tipo",
+ "{0} days": "{0} giorni",
+ "Period": "Periodo",
+ "No views over this period. Share your card to get some.": "Nessuna visita in questo periodo. Condividi la tua card per averne.",
+ "The look of this area. Your visitors do not see it.": "L’aspetto di quest’area. I tuoi visitatori non lo vedono.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "Mostrata nella scheda del browser e nel menu. Meglio un’immagine quadrata.",
+ "Buttons, links and selection.": "Pulsanti, link e selezione.",
+ "Secondary colour": "Colore secondario",
+ "Switches, sliders and views curve.": "Interruttori, cursori e curva delle visite.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "Se serve, i colori vengono schiariti o scuriti un po’, così i testi restano leggibili in entrambi i temi."
 }

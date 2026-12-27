@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sanitizeProfile, safeUrl, parseSpotify, parseLyrics, defaultProfile } from '../public/js/schema.js';
+import { curvePath } from '../public/js/views-chart.js';
 
 const withSection = (type, data) => ({ ...defaultProfile('x'), sections: [{ id: 'block01', type, on: true, data }] });
 const section = (p, opts) => sanitizeProfile(p, 'x', null, opts).sections[0].data;
@@ -45,4 +46,10 @@ test('Spotify and lyrics', () => {
   for (const s of [`https://open.spotify.com/intl-fr/album/${id}?si=1`, `spotify:album:${id}`, `<iframe src="https://open.spotify.com/embed/album/${id}"></iframe>`]) assert.deepEqual(parseSpotify(s), { type: 'album', id });
   assert.equal(parseSpotify('https://example.com'), null);
   assert.deepEqual(parseLyrics('[00:12.5] b\nno time\n[00:01] a'), [{ t: 1000, line: 'a' }, { t: 12500, line: 'b' }]);
+});
+
+test('views curve: passes through every day, never below zero', () => {
+  const n = [0, 0, 9, 1, 0, 0, 4, 4, 12, 0]; const pts = n.map((v, i) => [i, 100 - v]); const seg = curvePath(pts).split('C');
+  assert.equal(seg.length, n.length);
+  seg.slice(1).forEach((q, i) => { const v = q.split(' ').map(Number); assert.deepEqual(v.slice(4), pts[i + 1]); const lo = Math.min(pts[i][1], pts[i + 1][1]); const hi = Math.max(pts[i][1], pts[i + 1][1]); for (const y of [v[1], v[3]]) assert.ok(y >= lo - 1e-3 && y <= hi + 1e-3, q); });
 });

@@ -159,7 +159,6 @@
  "Move up": "上移",
  "Move down": "下移",
  "Drag to reorder": "拖动以重新排序",
- "Views per day over the last 14 days": "最近 14 天每日浏览量",
  "Delete the backup": "删除备份",
  "My site": "我的网站",
  "Delete this file": "删除此文件",
@@ -823,7 +822,6 @@
  "in total": "总计",
  "over 7 days": "近 7 天",
  "today": "今天",
- "No views in the last 14 days. Share your card to get some.": "最近 14 天没有浏览。分享你的名片来获得浏览。",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "模板只改变外观，不会改变你的内容。当前外观会保存在“设置”的“备份”中。",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "它也用作浏览器标签页图标。形状在“外观”的“边框装饰”中设置。",
  "No links yet. Pick an app below.": "还没有链接。请在下方选择应用。",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "曲目：{0}。",
  "Files: {0}.": "文件：{0}。",
  "Long page, blocks: {0}.": "长页面，区块：{0}。",
- "Type": "类型"
+ "Type": "类型",
+ "{0} days": "{0} 天",
+ "Period": "时间段",
+ "No views over this period. Share your card to get some.": "这段时间没有浏览。分享你的名片来获得浏览。",
+ "The look of this area. Your visitors do not see it.": "此区域的外观，访客看不到。",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "显示在浏览器标签页和菜单中，方形图片效果最好。",
+ "Buttons, links and selection.": "按钮、链接和选中项。",
+ "Secondary colour": "辅色",
+ "Switches, sliders and views curve.": "开关、滑块和浏览曲线。",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "必要时颜色会稍微调亮或调暗，让文字在两种主题下都清晰可读。"
 }

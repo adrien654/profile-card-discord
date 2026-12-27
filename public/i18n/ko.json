@@ -159,7 +159,6 @@
  "Move up": "위로",
  "Move down": "아래로",
  "Drag to reorder": "끌어서 순서 바꾸기",
- "Views per day over the last 14 days": "최근 14일 일별 조회수",
  "Delete the backup": "백업 삭제",
  "My site": "내 사이트",
  "Delete this file": "이 파일 삭제",
@@ -823,7 +822,6 @@
  "in total": "전체",
  "over 7 days": "7일간",
  "today": "오늘",
- "No views in the last 14 days. Share your card to get some.": "최근 14일 동안 조회가 없습니다. 카드를 공유해 보세요.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "템플릿은 모양만 바꾸고 내용은 바꾸지 않습니다. 현재 모양은 설정, 백업 목록에 보관됩니다.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "브라우저 탭 아이콘으로도 쓰입니다. 모양은 모양, 프레임에서 설정합니다.",
  "No links yet. Pick an app below.": "아직 링크가 없습니다. 아래에서 앱을 고르세요.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "트랙: {0}.",
  "Files: {0}.": "파일: {0}.",
  "Long page, blocks: {0}.": "긴 페이지, 블록: {0}.",
- "Type": "유형"
+ "Type": "유형",
+ "{0} days": "{0}일",
+ "Period": "기간",
+ "No views over this period. Share your card to get some.": "이 기간에는 조회가 없습니다. 카드를 공유해 보세요.",
+ "The look of this area. Your visitors do not see it.": "이 화면의 모양입니다. 방문자에게는 보이지 않습니다.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "브라우저 탭과 메뉴에 표시됩니다. 정사각형 이미지가 가장 좋습니다.",
+ "Buttons, links and selection.": "버튼, 링크, 선택 항목.",
+ "Secondary colour": "보조 색",
+ "Switches, sliders and views curve.": "스위치, 슬라이더, 조회수 곡선.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "두 테마 모두에서 글자가 잘 보이도록 필요하면 색을 조금 밝거나 어둡게 조정합니다."
 }

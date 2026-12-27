@@ -159,7 +159,6 @@
  "Move up": "Subir",
  "Move down": "Bajar",
  "Drag to reorder": "Arrastra para reordenar",
- "Views per day over the last 14 days": "Visitas por día en los últimos 14 días",
  "Delete the backup": "Eliminar la copia",
  "My site": "Mi sitio",
  "Delete this file": "Eliminar este archivo",
@@ -823,7 +822,6 @@
  "in total": "en total",
  "over 7 days": "en 7 días",
  "today": "hoy",
- "No views in the last 14 days. Share your card to get some.": "Ninguna visita en los últimos 14 días. Comparte tu tarjeta para conseguirlas.",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "Una plantilla cambia el aspecto, nunca tu contenido. El aspecto actual se guarda en Ajustes, Copias de seguridad.",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "También se usa como icono de la pestaña del navegador. Su forma se ajusta en Aspecto, Marcos.",
  "No links yet. Pick an app below.": "Todavía no hay enlaces. Elige una aplicación abajo.",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "Pistas: {0}.",
  "Files: {0}.": "Archivos: {0}.",
  "Long page, blocks: {0}.": "Página larga, bloques: {0}.",
- "Type": "Tipo"
+ "Type": "Tipo",
+ "{0} days": "{0} días",
+ "Period": "Período",
+ "No views over this period. Share your card to get some.": "Ninguna visita en este período. Comparte tu tarjeta para conseguirlas.",
+ "The look of this area. Your visitors do not see it.": "El aspecto de este espacio. Tus visitantes no lo ven.",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "Se muestra en la pestaña del navegador y en el menú. Una imagen cuadrada queda mejor.",
+ "Buttons, links and selection.": "Botones, enlaces y selección.",
+ "Secondary colour": "Color secundario",
+ "Switches, sliders and views curve.": "Interruptores, deslizadores y curva de visitas.",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "Los colores se aclaran u oscurecen un poco si hace falta, para que los textos se lean bien en los dos temas."
 }

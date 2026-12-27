@@ -159,7 +159,6 @@
  "Move up": "ऊपर करें",
  "Move down": "नीचे करें",
  "Drag to reorder": "क्रम बदलने के लिए खींचें",
- "Views per day over the last 14 days": "पिछले 14 दिनों में प्रतिदिन व्यू",
  "Delete the backup": "बैकअप मिटाएँ",
  "My site": "मेरी साइट",
  "Delete this file": "यह फ़ाइल मिटाएँ",
@@ -823,7 +822,6 @@
  "in total": "कुल",
  "over 7 days": "7 दिनों में",
  "today": "आज",
- "No views in the last 14 days. Share your card to get some.": "पिछले 14 दिनों में कोई व्यू नहीं। व्यू पाने के लिए अपना कार्ड साझा करें।",
  "A template changes the look, never your content. The current look is kept in Settings, Backups.": "टेम्पलेट रूप बदलता है, आपकी सामग्री कभी नहीं। मौजूदा रूप सेटिंग्स, बैकअप सूची में रखा जाता है।",
  "It is also used as the browser tab icon. Its shape is set in Look, Frames.": "यह ब्राउज़र टैब का आइकन भी है। इसका आकार रूप, फ़्रेम में तय होता है।",
  "No links yet. Pick an app below.": "अभी कोई लिंक नहीं। नीचे से कोई ऐप चुनें।",
@@ -841,5 +839,14 @@
  "Tracks: {0}.": "ट्रैक: {0}।",
  "Files: {0}.": "फ़ाइलें: {0}।",
  "Long page, blocks: {0}.": "लंबा पेज, ब्लॉक: {0}।",
- "Type": "प्रकार"
+ "Type": "प्रकार",
+ "{0} days": "{0} दिन",
+ "Period": "अवधि",
+ "No views over this period. Share your card to get some.": "इस अवधि में कोई व्यू नहीं। व्यू पाने के लिए अपना कार्ड साझा करें।",
+ "The look of this area. Your visitors do not see it.": "इस जगह का रूप। आपके विज़िटर इसे नहीं देखते।",
+ "Shown in the browser tab of the dashboard and in the menu. A square image works best.": "ब्राउज़र टैब और मेनू में दिखता है। चौकोर इमेज सबसे अच्छी रहती है।",
+ "Buttons, links and selection.": "बटन, लिंक और चयन।",
+ "Secondary colour": "दूसरा रंग",
+ "Switches, sliders and views curve.": "स्विच, स्लाइडर और व्यू का वक्र।",
+ "Colours are made a little lighter or darker when needed, so that texts stay readable in both themes.": "ज़रूरत पड़ने पर रंग थोड़े हल्के या गहरे किए जाते हैं, ताकि दोनों थीम में टेक्स्ट पढ़ा जा सके।"
 }
