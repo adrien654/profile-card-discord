@@ -15,7 +15,7 @@ No framework, no build step. It runs on Cloudflare's free plan, or locally with 
 
 | | | |
 |---|---|---|
-| ![Purple Discord profile card with a starry animated frame](docs/card-1.jpg) | ![Pink profile card with sakura frames](docs/card-2.jpg) | ![Terminal-style bio link card](docs/card-3.jpg) |
+| ![Discord profile card with badges, a Spotify playlist and a GitHub activity chart](docs/card-1.jpg) | ![Pink profile card with sakura frames](docs/card-2.jpg) | ![Terminal-style bio link card](docs/card-3.jpg) |
 
 ## Create your Discord profile card (no coding, about 10 minutes)
 
@@ -96,7 +96,7 @@ A card started this way is only visible on your computer. To share it, put it on
 - **Long page**: about, gallery, skills, projects, FAQ, contact, polls, quizzes
 - **Tools**: 24 templates, automatic backups, undo/redo, live preview, search, custom CSS, JSON export and import
 
-<img src="docs/github.jpg" width="420" alt="Discord profile card with a GitHub activity chart and four projects"> <img src="docs/discord.jpg" width="420" alt="Profile card with Discord badges, server tag, current activity and a spinning record">
+<img src="docs/github.jpg" width="420" alt="Discord profile card with a GitHub activity chart and two projects"> <img src="docs/discord.jpg" width="420" alt="Profile card with Discord badges, server tag, current activity and a spinning record">
 
 Visitors who ask for less motion get a still card, and slow devices automatically get a lighter one.
 

@@ -15,7 +15,7 @@ sans abonnement. Sans framework, sans compilation. Elle tourne sur l’offre gra
 
 | | | |
 |---|---|---|
-| ![Carte violette avec cadre étoilé](docs/card-1.jpg) | ![Carte rose avec cadres de sakura](docs/card-2.jpg) | ![Carte façon terminal](docs/card-3.jpg) |
+| ![Carte avec badges Discord, playlist Spotify et tableau d’activité GitHub](docs/card-1.jpg) | ![Carte rose avec cadres de sakura](docs/card-2.jpg) | ![Carte façon terminal](docs/card-3.jpg) |
 
 ## Créer votre carte de profil Discord (sans rien coder, environ 10 minutes)
 
@@ -96,7 +96,7 @@ Une carte lancée ainsi n’est visible que sur votre ordinateur. Pour la partag
 - **Page longue** : à propos, galerie, compétences, projets, FAQ, contact, sondages, quiz
 - **Outils** : 24 modèles, sauvegardes automatiques, annuler/rétablir, aperçu en direct, recherche, CSS, export et import JSON
 
-<img src="docs/github.jpg" width="420" alt="Carte de profil Discord avec un tableau d’activité GitHub et quatre projets">
+<img src="docs/github.jpg" width="420" alt="Carte de profil Discord avec un tableau d’activité GitHub et deux projets">
 
 ## Pour les développeurs
 
