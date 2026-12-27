@@ -1,6 +1,6 @@
 // Discord: sign-in (OAuth2, "identify" only) and live presence.
-// Sign-in reads the account once (name, public badges, Nitro, server tag); the access is given back at once and no
-// token is kept. Presence comes from Lanyard (lanyard.rest), which sees the status of people who join its server.
+// Sign-in reads the account once (name, public badges, server tag); the access is given back at once and no token is
+// kept. Nitro is not among them: Discord only tells it to approved partners (scope identify.premium). Presence comes from Lanyard (lanyard.rest), which sees the status of people who join its server.
 const API = 'https://discord.com/api/v10';
 const LANYARD = 'https://api.lanyard.rest/v1/users/';
 const text = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n);
@@ -25,8 +25,7 @@ export async function readAccount(env, url, code) {
   const me = await fetch(API + '/users/@me', { headers: { authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(8000) });
   await post('/oauth2/token/revoke', { token, token_type_hint: 'access_token' }).catch(() => {});
   if (!me.ok) throw Object.assign(new Error('discord user'), { status: me.status });
-  const u = await me.json();
-  return { ...account(u), nitro: [0, 1, 2, 3].includes(u.premium_type) ? u.premium_type : 0 };
+  return account(await me.json());
 }
 
 // Pictures of activities: only Discord's and Spotify's own servers.
@@ -40,14 +39,13 @@ function picture(a) {
 const KIND = { 0: 'game', 1: 'stream', 2: 'music', 3: 'watch', 5: 'game' };
 export function presence(d) {
   const list = (Array.isArray(d.activities) ? d.activities : []).slice(0, 8); const out = [];
-  const custom = list.find((a) => a.type === 4);
-  const note = custom && { text: text(custom.state, 128), emoji: custom.emoji?.id && flake(custom.emoji.id) ? '' : text(custom.emoji?.name, 8), image: flake(custom.emoji?.id) ? `https://cdn.discordapp.com/emojis/${custom.emoji.id}.webp?size=44` : '' };
+  // The custom status (type 4) is a note, not an activity: it is left out.
   for (const a of list) {
     if (!KIND[a.type] || !a.name) continue;
     const time = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
     out.push({ kind: KIND[a.type], name: text(a.name, 80), details: text(a.details, 120), state: text(a.type === 2 ? String(a.state || '').replaceAll('; ', ', ') : a.state, 120), image: picture(a), start: time(a.timestamps?.start), end: time(a.timestamps?.end) });
   }
-  return { status: ['online', 'idle', 'dnd'].includes(d.discord_status) ? d.discord_status : 'offline', note: note && (note.text || note.emoji || note.image) ? note : null, activities: out.slice(0, 3), ...account(d.discord_user || {}) };
+  return { status: ['online', 'idle', 'dnd'].includes(d.discord_status) ? d.discord_status : 'offline', activities: out.slice(0, 3), ...account(d.discord_user || {}) };
 }
 // null: this person has not joined Lanyard's server.
 export async function readPresence(id) {

@@ -1,5 +1,5 @@
 // Real Discord badges, server tag, status and activity. The pictures are Discord's own, loaded from its servers.
-import { DISCORD_STEPS, discordAge } from './schema.js';
+import { DISCORD_STEPS, discordAge, discordLevels } from './schema.js';
 import { svg, BADGE_ICONS, LINK_ICONS } from './icons.js';
 import { tr, lang } from './i18n.js';
 
@@ -32,8 +32,9 @@ export function discordBadges(d) {
   const out = []; const add = (src, name) => out.push({ src: icon(src), name });
   for (const [bit, src, name] of FLAGS) if (Math.floor(d.flags / 2 ** bit) % 2 && !(bit === 3 && Math.floor(d.flags / 2 ** 14) % 2)) add(src, name);
   const level = (k, n) => { if (n > 0) add(LEVELS[k][n - 1], `${tr(LEVEL_NAME[k])}: ${stepText(k, n)}`); };
-  if (d.levels.nitro) level('nitro', d.levels.nitro); else if (d.nitro) add(NITRO, 'Nitro');
-  level('boost', d.levels.boost); for (const k of ['known', 'quest', 'orbs']) if (d[k]) add(...ONCE[k]);
+  const now = discordLevels(d);
+  if (now.nitro) level('nitro', now.nitro); else if (d.nitro || d.since?.nitro) add(NITRO, 'Nitro');
+  if (now.boost === 1) add(LEVELS.boost[0], tr(LEVEL_NAME.boost)); else level('boost', now.boost); for (const k of ['known', 'quest', 'orbs']) if (d[k]) add(...ONCE[k]);
   for (const k of ['gift', 'time', 'variety', 'stream']) level(k, d.levels[k]);
   level('age', d.id ? (d.showAge ? discordAge(d.id) : 0) : d.age || 0);
   return out;
@@ -55,24 +56,25 @@ function activityHtml(a) {
 let last = null; // the dashboard preview redraws the card at every change: the last answer is shown again at once
 export function mountDiscord(root, p, signal, owner) {
   const d = p.discord; if (!d || !(d.id || d.on)) return;
-  const box = root.querySelector('[data-discord]'); const wrap = root.querySelector('.pf-avwrap:has(.pf-dot)'); const line = root.querySelector('.pf-nameline');
-  if (!box && !(d.status && wrap) && !(d.tagOn && line)) return;
+  const box = root.querySelector('[data-discord]'); const wrap = root.querySelector('.pf-avwrap:has(.pf-dot)'); const line = root.querySelector('.pf-nameline'); const list = root.querySelector('.pf-i-discord');
+  const often = box || (d.status && wrap) || (d.tagOn && line);
+  if (!often && !list) return;
   // A picture that no longer exists leaves its place empty rather than a broken image.
   root.addEventListener('error', (e) => { const act = e.target.closest?.('.pf-act-img'); if (act) act.innerHTML = svg(GLYPH[act.dataset.k]); else if (e.target.closest?.('.pf-act, .pf-tag, .pf-dbadges')) e.target.remove(); }, { capture: true, signal });
   let timer = 0; let clockTimer = 0;
   const tick = () => { const now = Date.now(); box?.querySelectorAll('[data-since]').forEach((e) => { e.textContent = clock(now - e.dataset.since); }); box?.querySelectorAll('[data-to]').forEach((e) => { e.style.width = `${Math.min(100, Math.max(0, ((now - e.dataset.from) / (e.dataset.to - e.dataset.from)) * 100))}%`; }); };
   const paint = (j) => {
+    if (list && j.flags !== undefined && j.flags !== d.flags) { d.flags = j.flags; list.innerHTML = badgesHtml(d); list.hidden = !list.innerHTML; }
     if (d.status && wrap && j.status) { const dot = wrap.querySelector('.pf-dot'); dot.hidden = false; dot.className = `pf-dot st-${j.status}`; dot.setAttribute('aria-label', tr(STATUS[j.status])); dot.dataset.tip = tr(STATUS[j.status]); }
     if (d.tagOn && line && j.tag) { line.querySelector('.pf-tag')?.remove(); line.insertAdjacentHTML('beforeend', tagHtml(j.tag)); }
     if (!box) return;
-    const note = j.note ? `<p class="pf-act-note">${j.note.image ? `<img src="${esc(j.note.image)}" alt="">` : esc(j.note.emoji)} ${esc(j.note.text)}</p>` : '';
-    const list = (j.activities || []).map(activityHtml).join('');
-    box.innerHTML = note || list ? `<div class="pf-act">${note}${list ? `<ul>${list}</ul>` : ''}</div>` : ''; box.closest('.pf-item').hidden = !box.innerHTML; tick();
+    const acts = (j.activities || []).map(activityHtml).join('');
+    box.innerHTML = acts ? `<ul class="pf-act">${acts}</ul>` : ''; box.closest('.pf-item').hidden = !box.innerHTML; tick();
   };
   const ask = async () => {
     clearTimeout(timer); if (document.hidden || signal.aborted) return;
     try { const r = await fetch(`/api/discord${owner ? '?all' : ''}`); if (r.ok) { const j = await r.json(); last = owner && !j.off ? { id: d.id, j } : null; if (!signal.aborted && !j.off) paint(j); } } catch { /* offline: tried again later */ }
-    if (!signal.aborted) timer = setTimeout(ask, 30000);
+    if (!signal.aborted && often) timer = setTimeout(ask, 30000);
   };
   if (box) box.closest('.pf-item').hidden = true;
   if (last?.id === d.id && d.id) paint(last.j);

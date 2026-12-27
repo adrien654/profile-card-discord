@@ -1,4 +1,4 @@
-import { sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE, pickRepos, parseDiscordId, discordAge } from '../public/js/schema.js';
+import { sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE, pickRepos, parseDiscordId, discordAge, discordLevels } from '../public/js/schema.js';
 import { stripMetadata } from './strip.js';
 import { githubData } from './github.js';
 import { loginUrl, readAccount, readPresence } from './discord.js';
@@ -272,7 +272,7 @@ function publicProfile(p) {
 // The Discord ID stays on the server: visitors get the badges, the tag, and the status through /api/discord.
 function publicDiscord(d, badges) {
   if (!d.id) return defaultProfile().discord;
-  const base = badges ? { ...d, age: d.showAge ? discordAge(d.id) : 0 } : { ...defaultProfile().discord, status: d.status, tagOn: d.tagOn };
+  const base = badges ? { ...d, age: d.showAge ? discordAge(d.id) : 0, levels: discordLevels(d), nitro: d.since.nitro ? 1 : 0, since: { nitro: '', boost: '' } } : { ...defaultProfile().discord, status: d.status, tagOn: d.tagOn };
   return { ...base, on: true, id: '', name: '', tag: d.tagOn ? d.tag : { text: '', guild: '', badge: '' } };
 }
 async function voterHash(env, req, ownerId, sectionId) {
@@ -702,20 +702,27 @@ async function discordPresence(ctx, id) {
 // Status, tag and activity of the owner's account, limited to what the card shows. all: everything, for the owner's preview.
 async function discordInfo(req, env, url, ctx) {
   const all = url.searchParams.has('all');
-  const cache = globalThis.caches?.default; const key = `https://cache.invalid/discord/v1/card/${url.host}`;
+  const cache = globalThis.caches?.default; const key = `https://cache.invalid/discord/v2/card/${url.host}`;
   const hit = !all && cache && await cache.match(key);
   if (hit) return json(await hit.json());
   if (await limited(env, 'dc:' + clientIp(req), 200, 600e3)) return err(429, 'Too many requests. Try again later.');
   const p = await loadProfile(env, await getOwner(env)); const d = p.discord;
-  const activity = p.card.items.some((i) => i.k === 'activity' && i.on);
+  const [activity, badges] = ['activity', 'discord'].map((k) => p.card.items.some((i) => i.k === k && i.on));
   if (all && !(await getUser(req, env, url))) return err(404, 'This content is not shown on this card.');
   let out = { off: true };
-  if (d.id && (all || activity || d.status || d.tagOn)) {
+  if (d.id && (all || activity || badges || d.status || d.tagOn)) {
     const live = await discordPresence(ctx, d.id);
-    if (!live.off) out = { status: all || d.status ? live.status : '', tag: all || d.tagOn ? live.tag : null, note: all || activity ? live.note : null, activities: all || activity ? live.activities : [] };
+    if (!live.off) ctx.waitUntil(keepAccount(env, d, live));
+    if (!live.off) out = { flags: all || badges ? live.flags : undefined, status: all || d.status ? live.status : '', tag: all || d.tagOn ? live.tag : null, activities: all || activity ? live.activities : [] };
   }
   if (!all && cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': 'public, max-age=20' } })));
   return json(out);
+}
+// Public badges, server tag and name that changed on Discord are written in the profile, without touching anything else in it.
+async function keepAccount(env, d, live) {
+  const now = [live.flags, JSON.stringify(live.tag), live.name || d.name];
+  if (JSON.stringify(now) === JSON.stringify([d.flags, JSON.stringify(d.tag), d.name])) return;
+  await env.DB.prepare("UPDATE profiles SET data = json_set(data, '$.discord.flags', ?, '$.discord.tag', json(?), '$.discord.name', ?) WHERE json_extract(data, '$.discord.id') = ?").bind(...now, d.id).run();
 }
 // Sign-in with Discord: the account is read once and written in the profile, no token is kept.
 async function discordLogin(req, env, url, user, back) {

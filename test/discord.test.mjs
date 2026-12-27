@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { presence, serverTag, readAccount, loginUrl } from '../src/discord.js';
-import { sanitizeProfile, parseSpotifyTracks, parseDiscordId, discordAge, DISCORD_STEPS } from '../public/js/schema.js';
+import { sanitizeProfile, parseSpotifyTracks, parseDiscordId, discordAge, discordLevels, DISCORD_STEPS } from '../public/js/schema.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(path.join(os.tmpdir(), 'card-discord-'));
@@ -50,10 +50,18 @@ test('Discord: checked data, place of the new elements', () => {
   assert.equal(keys.indexOf('discord'), keys.indexOf('badges') + 1); assert.equal(keys.indexOf('activity'), keys.indexOf('bio') + 1);
 });
 
+test('Discord: Nitro and boosts move up with time', () => {
+  const ago = (months, days = 0) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - months); d.setUTCDate(1 + days); return d.toISOString().slice(0, 10); };
+  const lv = (nitro, boost, levels = {}) => { const d = sanitizeProfile({ discord: { since: { nitro, boost }, levels } }).discord; const l = discordLevels(d); return [l.nitro, l.boost]; };
+  assert.deepEqual(lv(ago(0), ago(0)), [0, 1]); assert.deepEqual(lv(ago(1), ago(2)), [1, 2]); assert.deepEqual(lv(ago(24), ago(24)), [5, 9]); assert.deepEqual(lv(ago(100), ago(100)), [8, 9]);
+  assert.deepEqual(lv('', '', { nitro: 3, boost: 4 }), [3, 4]); // levels chosen before dates existed
+  for (const bad of ['2031-01-01', '1999-01-01', '2024-13-40', 'yesterday', '"><b>', 5]) assert.equal(sanitizeProfile({ discord: { since: { nitro: bad } } }).discord.since.nitro, '');
+});
+
 test('Discord: status, activities and safe pictures', () => {
   const d = presence(live());
   assert.deepEqual([d.status, d.name, d.flags, d.tag.text], ['dnd', 'Nova', 4194368, 'TEST']);
-  assert.deepEqual(d.note, { text: 'A test <b>', emoji: '🎧', image: '' });
+  assert.ok(!JSON.stringify(d).includes('A test')); // the custom status is not an activity
   assert.deepEqual(d.activities.map((a) => [a.kind, a.name, a.state, a.image]), [['game', 'Made-up game', 'In a team', 'https://cdn.discordapp.com/app-assets/356875221078245376/356875221078245377.png?size=160'], ['music', 'Spotify', 'One, Two', `https://i.scdn.co/image/${'ab'.repeat(20)}`]]);
   for (const large_image of ['mp:"><script>', 'https://elsewhere.test/x.png', 'spotify:../../x', '12']) assert.equal(presence({ activities: [{ type: 0, name: 'x', application_id: ID, assets: { large_image } }] }).activities[0].image, '');
   assert.equal(presence({ activities: [{ type: 0, name: 'x', assets: { large_image: 'mp:external/a_b/https/site.test/i.png' } }] }).activities[0].image, 'https://media.discordapp.net/external/a_b/https/site.test/i.png');
@@ -63,7 +71,7 @@ test('Discord: status, activities and safe pictures', () => {
 test('Discord: account read, access given back at once', async () => {
   const env = { DISCORD_CLIENT_ID: '123', DISCORD_CLIENT_SECRET: 'test-secret' }; const url = new URL('https://card.test/api/discord/callback');
   const u = new URL(loginUrl(env, url, 'state')); assert.deepEqual([u.host, u.searchParams.get('scope'), u.searchParams.get('redirect_uri'), u.searchParams.get('state')], ['discord.com', 'identify', 'https://card.test/api/discord/callback', 'state']); assert.ok(!u.href.includes('secret'));
-  const a = await readAccount(env, url, 'good'); assert.deepEqual([a.id, a.nitro, a.tag.text], [ID, 2, 'TEST']);
+  const a = await readAccount(env, url, 'good'); assert.deepEqual([a.id, a.flags, a.tag.text, 'nitro' in a], [ID, 4194368, 'TEST', false]); // Discord keeps Nitro for its partners
   assert.ok(calls.includes('https://discord.com/api/v10/oauth2/token/revoke')); // no access kept
   await assert.rejects(readAccount(env, url, 'bad'), { status: 400 });
 });
@@ -80,14 +88,18 @@ test('Discord: sign-in kept for the owner and protected', async () => {
   assert.equal((await get('/api/me', true)).json.profile.discord.id, '');
   assert.equal(await back(`code=good&state=${state}`), '/dashboard?discord=ok#discord');
   const { discord } = (await get('/api/me', true)).json.profile;
-  assert.deepEqual([discord.id, discord.name, discord.nitro, discord.tag.text], [ID, 'Nova', 2, 'TEST']);
+  assert.deepEqual([discord.id, discord.name, discord.flags, discord.tag.text], [ID, 'Nova', 4194368, 'TEST']);
 });
 
 test('Discord: what visitors receive', async () => {
-  await edit((p) => { p.discord.id = ID; p.discord.levels.time = 4; });
+  await edit((p) => { p.discord.id = ID; p.discord.levels.time = 4; p.discord.since.nitro = '2020-02-03'; });
+  assert.ok(!(await get('/')).text.includes('2020-02-03')); assert.equal((await get('/api/public/' + who)).json.profile.discord.levels.nitro, 8); // the date stays on the server
   const page = await get('/'); assert.ok(!page.text.includes(ID) && !page.text.includes('Nova')); // the user ID stays on the server
   const pub = (await get('/api/public/' + who)).json.profile.discord; assert.deepEqual([pub.on, pub.id, pub.age, pub.levels.time, pub.tag.text], [true, '', 10, 4, 'TEST']);
-  let d = (await get('/api/discord')).json; assert.deepEqual([d.status, d.tag.text, d.activities.length, 'id' in d, 'name' in d, 'flags' in d], ['dnd', 'TEST', 2, false, false, false]);
+  let d = (await get('/api/discord')).json; assert.deepEqual([d.status, d.tag.text, d.activities.length, 'id' in d, 'name' in d, d.flags], ['dnd', 'TEST', 2, false, false, 4194368]);
+  // badges and tag changed on Discord: the card follows by itself, nothing else is touched
+  await edit((p) => { p.discord.flags = 0; p.discord.tag = { text: '', guild: '', badge: '' }; p.bio = 'untouched'; }); await get('/api/discord'); await new Promise((r) => setTimeout(r, 100));
+  const kept = (await get('/api/me', true)).json.profile; assert.deepEqual([kept.discord.flags, kept.discord.tag.text, kept.discord.levels.time, kept.bio], [4194368, 'TEST', 4, 'untouched']);
   await edit((p) => { p.discord.status = false; p.discord.tagOn = false; item(p, 'activity').on = false; item(p, 'discord').on = false; });
   assert.deepEqual((await get('/api/discord')).json, { off: true });
   const hidden = (await get('/api/public/' + who)).json.profile.discord; assert.deepEqual([hidden.flags, hidden.nitro, hidden.levels.time, hidden.tag.text], [0, 0, 0, '']);
