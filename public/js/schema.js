@@ -148,12 +148,6 @@ export const DISCORD_STEPS = {
 };
 // A user ID holds the date the account was created. Returns full years, 10 at most.
 export const discordAge = (id) => (id ? Math.min(10, Math.max(0, Math.floor((Date.now() - (Number(BigInt(id) >> 22n) + 1420070400000)) / 31557600000))) : 0);
-// Nitro and boosts: full months since the date shown by Discord on the badge, then the step reached. They move up by themselves.
-const monthsSince = (date) => { const [y, m, d] = date.split('-').map(Number); const n = new Date(); return (n.getUTCFullYear() - y) * 12 + n.getUTCMonth() + 1 - m - (n.getUTCDate() < d ? 1 : 0); };
-export function discordLevels(d) {
-  const step = (k) => (d.since?.[k] ? DISCORD_STEPS[k].filter((v) => v <= monthsSince(d.since[k])).length : d.levels[k]);
-  return { ...d.levels, nitro: step('nitro'), boost: d.since?.boost ? Math.max(1, step('boost')) : d.levels.boost };
-}
 // A user ID, alone or inside the address of a profile. Returns '' for anything else.
 export const parseDiscordId = (v) => /(?:^|\/users\/)(\d{15,22})\/?$/.exec(String(v || '').trim())?.[1] || '';
 
@@ -249,7 +243,7 @@ export function defaultProfile(username = '') {
     cursor: { shape: 'system', emoji: '✦', fx: 'none', color: '#ffffff' },
     audio: { enabled: false, tracks: [], autoplay: true, volume: 0.6, loop: true, view: 'bar' },
     spotify: { type: '', id: '', compact: false, view: 'list', tracks: [] }, // tracks: IDs pasted by the owner, when Spotify only gives the start of a playlist
-    discord: { id: '', name: '', flags: 0, nitro: 0, tag: { text: '', guild: '', badge: '' }, tagOn: true, status: true, showAge: true, known: false, quest: false, orbs: false, since: { nitro: '', boost: '' }, levels: { nitro: 0, boost: 0, gift: 0, time: 0, variety: 0, stream: 0 } },
+    discord: { id: '', name: '', flags: 0, nitro: 0, tag: { text: '', guild: '', badge: '' }, tagOn: true, status: true, showAge: true, known: false, quest: false, orbs: false, levels: { nitro: 0, boost: 0, gift: 0, time: 0, variety: 0, stream: 0 } },
     crm: { icon: '', accent: '', bg: '' }, // the dashboard itself: icon, second colour and background ('' = original)
     github: { user: '', graph: true, repos: true, max: 4, sort: 'stars', forks: false, color: 'green', hidden: [] },
     layout: { mode: 'card', hint: true },
@@ -301,14 +295,12 @@ function cleanSectionData(type, d, m, link, drafts) {
 
 function cleanDiscord(d) {
   const flake = (v) => (typeof v === 'string' && /^\d{15,22}$/.test(v) ? v : ''); const tag = obj(d.tag); const guild = flake(tag.guild);
-  const day = (v) => { const t = typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? Date.parse(v) : NaN; return t >= Date.UTC(2015, 0, 1) && t <= Date.now() + 864e5 ? v : ''; };
   const id = flake(d.id);
   return {
     ...(d.on === true && !id ? { on: true, age: int(d.age, 0, 10, 0) } : {}), // what visitors get in place of the ID
     id, name: line(d.name, 40), flags: int(d.flags, 0, 2 ** 45, 0), nitro: int(d.nitro, 0, 3, 0),
     tag: { text: guild ? line(tag.text, 8) : '', guild, badge: guild && /^[0-9a-f_]{8,40}$/.test(tag.badge || '') ? tag.badge : '' },
     tagOn: bool(d.tagOn, true), status: bool(d.status, true), showAge: bool(d.showAge, true), known: bool(d.known, false), quest: bool(d.quest, false), orbs: bool(d.orbs, false),
-    since: { nitro: day(obj(d.since).nitro), boost: day(obj(d.since).boost) },
     levels: Object.fromEntries(['nitro', 'boost', 'gift', 'time', 'variety', 'stream'].map((k) => [k, int(obj(d.levels)[k], 0, DISCORD_STEPS[k].length, 0)])),
   };
 }

@@ -603,8 +603,7 @@ document.addEventListener('submit', async (e) => {
 
 // ---------------- Discord ----------------
 S.dc = null; // { id, data } once the live status has been read
-const DC_SINCE = [['nitro', 'Nitro since'], ['boost', 'Server boosting since']];
-const DC_LEVELS = [['time', 'Game time'], ['variety', 'Games played'], ['stream', 'Streaming'], ['gift', 'Gifts sent']];
+const DC_LEVELS = [['nitro', 'Nitro'], ['boost', 'Server boosting'], ['time', 'Game time'], ['variety', 'Games played'], ['stream', 'Streaming'], ['gift', 'Gifts sent']];
 const LANYARD = 'https://discord.gg/UrXF2cfJ7F';
 P.discord = () => {
   const d = S.profile.discord; const items = S.profile.card.items; const at = (k) => items.findIndex((i) => i.k === k);
@@ -617,8 +616,6 @@ P.discord = () => {
   }
   const live = S.dc?.id === d.id ? S.dc.data : null;
   const level = ([k, l]) => `<div class="field"><span>${l}</span><div class="ctl"><select class="select" data-bind="discord.levels.${k}" data-num><option value="0">None</option>${DISCORD_STEPS[k].map((v, i) => `<option value="${i + 1}" ${d.levels[k] === i + 1 ? 'selected' : ''}>${esc(stepText(k, i + 1))}</option>`).join('')}</select></div></div>`;
-  // A level chosen before dates existed stays until a date replaces it.
-  const since = ([k, l]) => `<div class="field"><span>${l}</span><div class="row ctl" style="align-items:center;flex-wrap:nowrap"><input class="input" type="date" data-bind="discord.since.${k}" value="${d.since[k]}" min="2015-01-01" max="${new Date().toISOString().slice(0, 10)}" aria-label="${l}">${!d.since[k] && d.levels[k] ? `<span class="hint" style="white-space:nowrap">${esc(stepText(k, d.levels[k]))}</span><button type="button" class="icon-btn" data-set="discord.levels.${k}" data-val="0" aria-label="Remove">${svg(UI.close)}</button>` : ''}</div></div>`;
   return `<h1>Discord</h1><div class="group"><h2>Linked account</h2>
     <div class="dc-row"><div translate="no"><strong>${esc(d.name || d.id)}</strong>${d.tag.text ? ` <span class="dc-tag">${tagImg(d.tag)}${esc(d.tag.text)}</span>` : ''}</div>
       ${S.discordLogin ? `<button type="button" class="btn btn-sm" data-act="dc-login">${svg(UI.replay)}Refresh</button>` : ''}<button type="button" class="btn btn-sm btn-danger" data-act="dc-clear">${svg(UI.trash)}Unlink</button></div></div>
@@ -626,8 +623,6 @@ P.discord = () => {
     ${toggle(`card.items.${at('discord')}.on`, 'Discord badges')}${toggle('discord.tagOn', 'Server tag')}${toggle('discord.status', 'Online or offline')}${toggle(`card.items.${at('activity')}.on`, 'Current activity')}
     ${live?.off ? `<div class="notice warn">To keep the status, activity and your public badges up to date by themselves, join the Discord server of Lanyard, a free service that reads them for you. Anyone who knows your user ID can then see them too.<div class="row" style="margin-top:10px"><a class="btn btn-sm" href="${LANYARD}" target="_blank" rel="noopener noreferrer">Join Lanyard</a><button type="button" class="btn btn-sm btn-quiet" data-act="dc-check">Check again</button></div></div>` : live && at('activity') >= 0 && items[at('activity')].on ? dcNow(live.activities || []) : ''}</div>
   <div class="group"><h2>Badges</h2><div data-dc-badges>${dcBadges()}</div>
-    <p class="hint">On Discord, hover over the badge to see the date. It then moves up by itself.</p>
-    ${DC_SINCE.map(since).join('')}
     <p class="hint">Discord gives these levels to no other site: choose the ones on your Discord profile.</p>
     ${DC_LEVELS.map(level).join('')}
     ${toggle('discord.showAge', 'Account age')}${toggle('discord.quest', 'Completed a Quest')}${toggle('discord.orbs', 'Orbs')}${toggle('discord.known', 'Original username (name#0000)')}</div>`;
@@ -1060,9 +1055,7 @@ panel.addEventListener('input', (e) => {
     if (sub) sub.textContent = v ? (safeUrl(v) || 'Invalid address: this link stays hidden until it is fixed.') : 'Add an address to publish this link.';
   }
   // Toggles that reveal other controls need a re-render.
-  // A date being typed keeps its field: only the badges are drawn again.
-  if (t.type === 'date') { if (v) { S.profile.discord.levels[path.split('.').pop()] = 0; t.parentElement.querySelectorAll('.hint, .icon-btn').forEach((x) => x.remove()); } $('panel').querySelector('[data-dc-badges]').innerHTML = dcBadges(); }
-  changed({ rerender: (path.startsWith('discord.') && t.type !== 'date') || (t.type === 'checkbox' && /^(intro\.enabled|audio\.enabled|layout\.|github\.|details\.clock|card\.items\.)/.test(path)) });
+  changed({ rerender: path.startsWith('discord.') || (t.type === 'checkbox' && /^(intro\.enabled|audio\.enabled|layout\.|github\.|details\.clock|card\.items\.)/.test(path)) });
 });
 
 const newSectionData = (type) => ({
@@ -1256,7 +1249,7 @@ panel.addEventListener('click', async (e) => {
       clearTimeout(saveTimer); if ($('save-state').dataset.s !== 'ok') await save(); // nothing typed is lost by leaving the page
       location.href = '/api/discord/login'; return;
     case 'dc-check': b.disabled = true; await readDiscord(true); b.disabled = false; if (S.dc?.data.off) toast('Lanyard does not see this account yet. Wait a minute after joining its server.', true); return;
-    case 'dc-clear': Object.assign(p.discord, { id: '', name: '', flags: 0, nitro: 0, tag: { text: '', guild: '', badge: '' }, since: { nitro: '', boost: '' } }); S.dc = null; changed({ rerender: true }); return;
+    case 'dc-clear': Object.assign(p.discord, { id: '', name: '', flags: 0, nitro: 0, tag: { text: '', guild: '', badge: '' } }); S.dc = null; changed({ rerender: true }); return;
     case 'gh-clear': p.github.user = ''; p.github.hidden = []; changed({ rerender: true }); return;
     case 'gh-hide': {
       const { hidden } = p.github; const at = hidden.indexOf(b.dataset.name);

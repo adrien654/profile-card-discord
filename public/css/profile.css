@@ -222,7 +222,7 @@
 .pf-act-box, .pf-act { width: 100%; }
 .pf-act { list-style: none; margin: 0; display: grid; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: calc(var(--radius) * .5); background: rgb(0 0 0 / .3); text-align: start; }
 .pf-act li { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.pf-act-img { flex: none; display: grid; place-items: center; width: 52px; height: 52px; overflow: hidden; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.pf-act-img { flex: none; display: grid; place-items: center; width: 60px; height: 60px; overflow: hidden; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
 .pf-act-img img { width: 100%; height: 100%; object-fit: cover; }
 .pf-act-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; font-size: .8rem; }
 .pf-act-t > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

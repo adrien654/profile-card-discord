@@ -1,5 +1,5 @@
 // Real Discord badges, server tag, status and activity. The pictures are Discord's own, loaded from its servers.
-import { DISCORD_STEPS, discordAge, discordLevels } from './schema.js';
+import { DISCORD_STEPS, discordAge } from './schema.js';
 import { svg, BADGE_ICONS, LINK_ICONS } from './icons.js';
 import { tr, lang } from './i18n.js';
 
@@ -23,7 +23,7 @@ const LEVELS = {
   stream: ['c56b451e3bf04181182c2529e9bd3659e569ea80f582858090007f0752401b38', '2e25ba794f6f371ea0f52eb2d3c8fb2b04094a56f388515e13a9bd6d7949a018', '4e847b4dca20fbf1c56d3a47cac3c9204f02113c9d5a270ebebdf12909c75848', '27d0e6939f13dcf113243fc9eac642b15e9764ad891e06c5ed78d45a17678582', 'af681483be2035f14b0f2bfe2e25a8944c97149172938888ca1008edbe037aad', 'e69a0c86a476c9782ea1d3e7b5ba308eec3d9d6a3eae6ab8af3180f67d16b468', '06b6206db966635cf626651bdb94eacce5a23ab05dc7f600f7d31aa482b2058c', '1a3b9120ecd64c342083c37980b225d29ebf4544da6ab546c9268f87904c9dfe', '85f714b90ed3ceb1e00e1f2069bf3ebd564962fa940c92540061537a045e54ab', '61331d04b7a9542b38bfa59583360c0b9b93c6496a04f99c0ab37fa1d83ec58a'],
   age: ['dda73966211a0c16533f8fcd9f1f27c27a628ef562927270e79df9b9c5e6cb12', '74e1884f930b0d69986f92aeea77d3ff3d3d00c540f386b63e6ebb382d5e927d', '217dab12dcb72d4c95f2863e9dddd5c42003345a001684ea55a736172f32eea1', '26b89419a4f562ab31a1a72eac04833aa1026af937f1d53c088ec258df3db84b', '1db184b6d10a61a37dc30efdc74d587560fac5291c8bb329977e93bb5a312602', '6b0f2ed5be272942eeabea3a0289027d164c7b1ce6a76166d1c928a57db762c5', 'c095e3e73591843a22dc979d1fcfe3d6cf6841d1f51387d208d19f8bed01deb7', '867feeff5acd481c80bae557c586718fb5390bbaaa1cbde55fae296a7884e799', 'a6f4c487be2aa012f41f1fba40e664f914ede9251f4b967d890ab5c065a29fb7', '1d8caace0299b12bcc469c35ce927e838abd9c645a22fe7c556f4394e57fa79b'],
 };
-const NITRO = '2ba85e8026a8614b640c2837bcdfe21b'; const ONCE = { known: ['6de6d34650760ba5551a79732e98ed60', 'Original username'], quest: ['7d9ae358c8c5e118768335dbe68b4fb8', 'Completed a Quest'], orbs: ['83d8a1eb09a8d64e59233eec5d4d5c2d', 'Orbs Apprentice'] };
+const ONCE = { known: ['6de6d34650760ba5551a79732e98ed60', 'Original username'], quest: ['7d9ae358c8c5e118768335dbe68b4fb8', 'Completed a Quest'], orbs: ['83d8a1eb09a8d64e59233eec5d4d5c2d', 'Orbs Apprentice'] };
 export const LEVEL_NAME = { nitro: 'Nitro', boost: 'Server boosting', gift: 'Gifts sent', time: 'Game time', variety: 'Games played', stream: 'Streaming', age: 'Account age' };
 const UNIT = { nitro: 'months', boost: 'months', time: 'h', stream: 'h', age: 'years' };
 export const stepText = (k, n) => { const v = DISCORD_STEPS[k][n - 1]; const more = n === DISCORD_STEPS[k].length && !['boost', 'gift'].includes(k) ? '+' : ''; const s = new Intl.NumberFormat(lang()).format(v) + more; return UNIT[k] === 'h' ? `${s} h` : UNIT[k] ? tr(`${s} ${v === 1 ? UNIT[k].slice(0, -1) : UNIT[k]}`) : s; };
@@ -32,9 +32,7 @@ export function discordBadges(d) {
   const out = []; const add = (src, name) => out.push({ src: icon(src), name });
   for (const [bit, src, name] of FLAGS) if (Math.floor(d.flags / 2 ** bit) % 2 && !(bit === 3 && Math.floor(d.flags / 2 ** 14) % 2)) add(src, name);
   const level = (k, n) => { if (n > 0) add(LEVELS[k][n - 1], `${tr(LEVEL_NAME[k])}: ${stepText(k, n)}`); };
-  const now = discordLevels(d);
-  if (now.nitro) level('nitro', now.nitro); else if (d.nitro || d.since?.nitro) add(NITRO, 'Nitro');
-  if (now.boost === 1) add(LEVELS.boost[0], tr(LEVEL_NAME.boost)); else level('boost', now.boost); for (const k of ['known', 'quest', 'orbs']) if (d[k]) add(...ONCE[k]);
+  level('nitro', d.levels.nitro); level('boost', d.levels.boost); for (const k of ['known', 'quest', 'orbs']) if (d[k]) add(...ONCE[k]);
   for (const k of ['gift', 'time', 'variety', 'stream']) level(k, d.levels[k]);
   level('age', d.id ? (d.showAge ? discordAge(d.id) : 0) : d.age || 0);
   return out;

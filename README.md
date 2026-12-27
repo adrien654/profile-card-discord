@@ -157,8 +157,7 @@ npx wrangler secret put DISCORD_CLIENT_SECRET
 ```
 
 Discord then sends your name, public badges and server tag. The access is given back at once: no token is kept. Discord keeps the rest
-to itself: for Nitro and boosts, enter the date shown when you hover over the badge, and they move up by themselves. The levels of game
-time, games played, streaming and gifts are chosen by hand.
+to itself: you choose Nitro, boosts, game time, games played, streaming and gifts in the dashboard.
 
 The online status, the activity and the updates of your public badges come from [Lanyard](https://github.com/Phineas/lanyard), a free service that sees the people who
 join its [Discord server](https://discord.gg/UrXF2cfJ7F). Once you have joined, anyone who knows your user ID can read them there too.

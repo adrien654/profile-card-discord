@@ -1,5 +1,5 @@
 // Discord account (sign-in, badges, tag, status) and whole Spotify playlist. Run: npm test
-import { ID, ALONE, live, calls } from './discord-mock.mjs';
+import { ID, ALONE, PLAYER, live, calls } from './discord-mock.mjs';
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { presence, serverTag, readAccount, loginUrl } from '../src/discord.js';
-import { sanitizeProfile, parseSpotifyTracks, parseDiscordId, discordAge, discordLevels, DISCORD_STEPS } from '../public/js/schema.js';
+import { sanitizeProfile, parseSpotifyTracks, parseDiscordId, discordAge, DISCORD_STEPS } from '../public/js/schema.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(path.join(os.tmpdir(), 'card-discord-'));
@@ -50,19 +50,11 @@ test('Discord: checked data, place of the new elements', () => {
   assert.equal(keys.indexOf('discord'), keys.indexOf('badges') + 1); assert.equal(keys.indexOf('activity'), keys.indexOf('bio') + 1);
 });
 
-test('Discord: Nitro and boosts move up with time', () => {
-  const ago = (months, days = 0) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - months); d.setUTCDate(1 + days); return d.toISOString().slice(0, 10); };
-  const lv = (nitro, boost, levels = {}) => { const d = sanitizeProfile({ discord: { since: { nitro, boost }, levels } }).discord; const l = discordLevels(d); return [l.nitro, l.boost]; };
-  assert.deepEqual(lv(ago(0), ago(0)), [0, 1]); assert.deepEqual(lv(ago(1), ago(2)), [1, 2]); assert.deepEqual(lv(ago(24), ago(24)), [5, 9]); assert.deepEqual(lv(ago(100), ago(100)), [8, 9]);
-  assert.deepEqual(lv('', '', { nitro: 3, boost: 4 }), [3, 4]); // levels chosen before dates existed
-  for (const bad of ['2031-01-01', '1999-01-01', '2024-13-40', 'yesterday', '"><b>', 5]) assert.equal(sanitizeProfile({ discord: { since: { nitro: bad } } }).discord.since.nitro, '');
-});
-
 test('Discord: status, activities and safe pictures', () => {
   const d = presence(live());
   assert.deepEqual([d.status, d.name, d.flags, d.tag.text], ['dnd', 'Nova', 4194368, 'TEST']);
   assert.ok(!JSON.stringify(d).includes('A test')); // the custom status is not an activity
-  assert.deepEqual(d.activities.map((a) => [a.kind, a.name, a.state, a.image]), [['game', 'Made-up game', 'In a team', 'https://cdn.discordapp.com/app-assets/356875221078245376/356875221078245377.png?size=160'], ['music', 'Spotify', 'One, Two', `https://i.scdn.co/image/${'ab'.repeat(20)}`]]);
+  assert.deepEqual(d.activities.map((a) => [a.kind, a.name, a.state, a.image]), [['game', 'Made-up game', 'In a team', 'https://cdn.discordapp.com/app-assets/356875221078245376/356875221078245377.png?size=128'], ['music', 'Spotify', 'One, Two', `https://i.scdn.co/image/${'ab'.repeat(20)}`]]);
   for (const large_image of ['mp:"><script>', 'https://elsewhere.test/x.png', 'spotify:../../x', '12']) assert.equal(presence({ activities: [{ type: 0, name: 'x', application_id: ID, assets: { large_image } }] }).activities[0].image, '');
   assert.equal(presence({ activities: [{ type: 0, name: 'x', assets: { large_image: 'mp:external/a_b/https/site.test/i.png' } }] }).activities[0].image, 'https://media.discordapp.net/external/a_b/https/site.test/i.png');
   assert.equal(serverTag({ tag: 'ABCD', identity_enabled: false, identity_guild_id: ID }).text, '');
@@ -92,8 +84,7 @@ test('Discord: sign-in kept for the owner and protected', async () => {
 });
 
 test('Discord: what visitors receive', async () => {
-  await edit((p) => { p.discord.id = ID; p.discord.levels.time = 4; p.discord.since.nitro = '2020-02-03'; });
-  assert.ok(!(await get('/')).text.includes('2020-02-03')); assert.equal((await get('/api/public/' + who)).json.profile.discord.levels.nitro, 8); // the date stays on the server
+  await edit((p) => { p.discord.id = ID; p.discord.levels.time = 4; });
   const page = await get('/'); assert.ok(!page.text.includes(ID) && !page.text.includes('Nova')); // the user ID stays on the server
   const pub = (await get('/api/public/' + who)).json.profile.discord; assert.deepEqual([pub.on, pub.id, pub.age, pub.levels.time, pub.tag.text], [true, '', 10, 4, 'TEST']);
   let d = (await get('/api/discord')).json; assert.deepEqual([d.status, d.tag.text, d.activities.length, 'id' in d, 'name' in d, d.flags], ['dnd', 'TEST', 2, false, false, 4194368]);
@@ -106,6 +97,8 @@ test('Discord: what visitors receive', async () => {
   await edit((p) => { item(p, 'activity').on = true; }); d = (await get('/api/discord')).json; assert.deepEqual([d.status, d.tag, d.activities.length], ['', null, 2]);
   assert.equal((await get('/api/discord?all')).status, 404); assert.equal((await get('/api/discord?all', true)).json.status, 'dnd');
   assert.equal((await get('/api/discord/account/' + ID)).status, 401); assert.deepEqual((await get('/api/discord/account/' + ALONE, true)).json, { off: true });
+  const games = (await get('/api/discord/account/' + PLAYER, true)).json.activities; // official icon of the game when the activity has no picture
+  assert.deepEqual(games.map((g) => g.image), ['https://cdn.discordapp.com/app-icons/1158877933042143272/558f5a26ecb3b17c3dea3d15c1df537a.png?size=128', '', '']); assert.ok(games.every((g) => !('app' in g)));
   await edit((p) => { p.discord.id = ''; }); assert.deepEqual((await get('/api/discord')).json, { off: true }); assert.equal((await get('/api/public/' + who)).json.profile.discord.on, undefined);
 });
 

@@ -1,7 +1,7 @@
-import { sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE, pickRepos, parseDiscordId, discordAge, discordLevels } from '../public/js/schema.js';
+import { sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE, pickRepos, parseDiscordId, discordAge } from '../public/js/schema.js';
 import { stripMetadata } from './strip.js';
 import { githubData } from './github.js';
-import { loginUrl, readAccount, readPresence } from './discord.js';
+import { loginUrl, readAccount, readIcon, readPresence } from './discord.js';
 
 const SESSION_TTL = 30 * 864e5;
 const enc = new TextEncoder();
@@ -272,7 +272,7 @@ function publicProfile(p) {
 // The Discord ID stays on the server: visitors get the badges, the tag, and the status through /api/discord.
 function publicDiscord(d, badges) {
   if (!d.id) return defaultProfile().discord;
-  const base = badges ? { ...d, age: d.showAge ? discordAge(d.id) : 0, levels: discordLevels(d), nitro: d.since.nitro ? 1 : 0, since: { nitro: '', boost: '' } } : { ...defaultProfile().discord, status: d.status, tagOn: d.tagOn };
+  const base = badges ? { ...d, age: d.showAge ? discordAge(d.id) : 0 } : { ...defaultProfile().discord, status: d.status, tagOn: d.tagOn };
   return { ...base, on: true, id: '', name: '', tag: d.tagOn ? d.tag : { text: '', guild: '', badge: '' } };
 }
 async function voterHash(env, req, ownerId, sectionId) {
@@ -690,12 +690,21 @@ async function githubInfo(req, env, url, ctx, login) {
 // ---------- Discord ----------
 const discordKeys = (env) => !!(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET);
 const stateName = (url) => (url.protocol === 'https:' ? '__Host-dcs' : 'dcs');
+// Icon of a game, kept a week.
+async function gameIcon(ctx, app) {
+  const cache = globalThis.caches?.default; const key = `https://cache.invalid/discord/icon/v1/${app}`;
+  const hit = cache && await cache.match(key);
+  if (hit) return hit.text();
+  const image = await readIcon(app);
+  if (cache) ctx.waitUntil(cache.put(key, new Response(image, { headers: { 'cache-control': 'public, max-age=604800' } })));
+  return image;
+}
 // Presence of one account, kept 20 seconds. { off: true }: this account has not joined Lanyard's server.
 async function discordPresence(ctx, id) {
   const cache = globalThis.caches?.default; const key = `https://cache.invalid/discord/v1/${id}`;
   const hit = cache && await cache.match(key);
   if (hit) return hit.json();
-  let d; try { d = await readPresence(id) || { off: true }; } catch (e) { console.warn('discord presence', e.message, e.status); d = { off: true, late: true }; }
+  let d; try { d = await readPresence(id, (app) => gameIcon(ctx, app)) || { off: true }; } catch (e) { console.warn('discord presence', e.message, e.status); d = { off: true, late: true }; }
   if (cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(d), { headers: { 'cache-control': 'public, max-age=20' } })));
   return d;
 }
