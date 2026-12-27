@@ -106,7 +106,7 @@ reset.addEventListener('submit', async (e) => {
       step('code'); document.getElementById('rs-code').focus();
     } else {
       const next = document.getElementById('rs-new').value;
-      if (next.length < 12) throw new Error('The new password must have at least 12 characters.');
+      if (!next || next.length > 200) throw new Error('Choose a password (200 characters at most).');
       if (next !== document.getElementById('rs-again').value) throw new Error('The two passwords do not match.');
       await post('/api/auth/reset/confirm', { code: document.getElementById('rs-code').value, next });
       rsSet('Password changed.', 'ok');

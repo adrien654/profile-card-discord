@@ -27,7 +27,7 @@ Il faut deux comptes gratuits : [GitHub](https://github.com/signup) et [Cloudfla
 
 2. Reliez votre compte GitHub quand c’est demandé. Cloudflare y dépose une copie du projet.
 3. Donnez un nom court à votre site : il fera partie de son adresse.
-4. Dans `OWNER_PASSWORD`, choisissez un mot de passe de **10 caractères ou plus** et notez-le. Laissez le reste tel quel.
+4. Dans `OWNER_PASSWORD`, choisissez un mot de passe et notez-le : un long est plus sûr. Laissez le reste tel quel.
 5. Lancez le déploiement, attendez la fin, puis ouvrez l’adresse qui se termine par `.workers.dev`.
 6. Entrez le mot de passe que vous avez choisi. Il n’y en a pas par défaut.
 
@@ -47,7 +47,7 @@ Votre carte se trouve à l’adresse de votre site, prête à être partagée. P
 
 | Problème | Solution |
 |---|---|
-| « Accès non configuré » | Le mot de passe manque ou fait moins de 10 caractères. Définissez-le comme expliqué ci-dessous. |
+| « Accès non configuré » | Le mot de passe manque. Définissez-le comme expliqué ci-dessous. |
 | Mot de passe oublié ou à changer | Dans Cloudflare, ouvrez votre Worker, puis ses réglages, trouvez le secret `OWNER_PASSWORD` dans les variables et secrets, et donnez-lui une nouvelle valeur. |
 | La page est introuvable | Patientez quelques minutes : une nouvelle adresse n’est pas toujours prête tout de suite. |
 | Je veux mon propre nom de domaine | Ajoutez le domaine à Cloudflare, puis ajoutez-le comme domaine personnalisé dans les réglages de votre Worker. |
@@ -98,7 +98,7 @@ Une carte lancée ainsi n’est visible que sur votre ordinateur. Pour la partag
 
 ## Pour les développeurs
 
-Il faut [Node.js](https://nodejs.org) 22.13 ou plus récent. Écrivez un mot de passe de 10 caractères ou plus dans `.dev.vars`, puis
+Il faut [Node.js](https://nodejs.org) 22.13 ou plus récent. Écrivez un mot de passe dans `.dev.vars`, puis
 ouvrez <http://localhost:8787/admin>.
 
 ```sh

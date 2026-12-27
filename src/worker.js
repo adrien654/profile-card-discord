@@ -144,7 +144,7 @@ const ownerAuth = (env) => env.DB.prepare('SELECT salt, hash FROM owner_auth WHE
 async function pwStamp(env) {
   const row = await ownerAuth(env);
   if (row) return 'db|' + row.hash;
-  return ownerSecret(env).length >= 10 ? 'owner|' + ownerSecret(env) : '';
+  return ownerSecret(env) ? 'owner|' + ownerSecret(env) : '';
 }
 async function checkPassword(env, password) {
   if (!password || password.length > 200) return false;
@@ -215,6 +215,8 @@ async function getUser(req, env, url) {
     .bind(await sessionHash(env, t, stamp), Date.now()).first();
 }
 async function createSession(env, url, userId) {
+  // The first sign-in puts the card online, even before anything is changed in it.
+  await env.DB.prepare('UPDATE profiles SET updated_at = MAX(?1, updated_at + 1) WHERE user_id = ?2 AND updated_at <= (SELECT created_at FROM users WHERE id = ?2)').bind(Date.now(), userId).run();
   const t = token();
   const now = Date.now();
   await env.DB.batch([
@@ -761,7 +763,7 @@ async function api(req, env, url, ctx) {
   if (path === '/api/auth/login' && method === 'POST') {
     const b = await readJson(req);
     const password = String(b.password || '');
-    if (!(await pwStamp(env))) return err(503, 'Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).');
+    if (!(await pwStamp(env))) return err(503, 'Access not set up: define the OWNER_PASSWORD secret.');
     const device = await knownDevice(req, env, url);
     if (device ? await limited(env, 'ld:' + device, 20, 900e3) : await limited(env, 'li:' + clientIp(req), 20, 900e3) || await limited(env, 'lg', 60, 900e3)) {
       return err(429, 'Too many attempts. Wait 15 minutes.');
@@ -795,7 +797,7 @@ async function api(req, env, url, ctx) {
     if (await limited(env, 'rsc:' + clientIp(req), 10, 900e3)) return err(429, 'Too many attempts. Wait 15 minutes.');
     const b = await readJson(req);
     const next = String(b.next || '');
-    if (next.length < 12 || next.length > 200) return err(400, 'The new password must have at least 12 characters.');
+    if (!next || next.length > 200) return err(400, 'Choose a password (200 characters at most).');
     const { error } = await checkCode(env, b.code, true);
     if (error) return err(400, error);
     const salt = token(16);
@@ -920,7 +922,7 @@ async function api(req, env, url, ctx) {
     if (!Number.isInteger(idx) || idx < 0 || idx >= emails.length) return err(400, 'Choose the confirmation address.');
     if (await limited(env, 'pwr:' + user.id, 5, 3600e3)) return err(429, 'Too many requests. Try again in an hour.');
     if (!(await checkPassword(env, String(b.current || '')))) return err(401, 'Wrong current password.');
-    if (next.length < 12 || next.length > 200) return err(400, 'The new password must have at least 12 characters.');
+    if (!next || next.length > 200) return err(400, 'Choose a password (200 characters at most).');
     if (await checkPassword(env, next)) return err(400, 'The new password is the same as the current one.');
     // Anti-spam: at most 4 confirmation e-mails per hour for the whole site (dashboard change + forgotten password).
     if (await limited(env, 'mail', 4, 3600e3)) return err(429, 'Limit reached: 4 e-mails per hour. Try again later.');
@@ -978,9 +980,9 @@ async function profilePage(req, env, url, name) {
     return new Response(r.body, { status: 404, headers: r.headers });
   }
   if (url.pathname !== '/') return redirect('/');
-  // Right after installation there is nothing to show yet: the first visit leads to the sign-in page.
+  // Right after installation, until the owner has signed in once, the address leads to the sign-in page.
   const saved = await env.DB.prepare('SELECT p.updated_at > u.created_at AS ok FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = ?').bind(user.id).first();
-  if (!saved?.ok) return redirect('/admin');
+  if (!saved?.ok && !(await getUser(req, env, url))) return redirect('/admin');
   await countView(req, env, url, user);
   const payload = await publicPayload(env, req, user);
   const html = await (await asset(env, url, '/profile')).text();

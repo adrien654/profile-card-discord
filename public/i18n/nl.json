@@ -254,7 +254,6 @@
  "Code received by e-mail": "Per e-mail ontvangen code",
  "Current password": "Huidig wachtwoord",
  "New password": "Nieuw wachtwoord",
- "12 characters minimum.": "Minstens 12 tekens.",
  "Confirm the new password": "Nieuw wachtwoord bevestigen",
  "The two new passwords do not match.": "De twee nieuwe wachtwoorden komen niet overeen.",
  "Password changed. Other devices have been signed out.": "Wachtwoord gewijzigd. Andere apparaten zijn uitgelogd.",
@@ -287,7 +286,6 @@
  "Access granted.": "Toegang verleend.",
  "Could not sign in.": "Inloggen mislukt.",
  "Server unreachable. Check your connection.": "Server onbereikbaar. Controleer je verbinding.",
- "The new password must have at least 12 characters.": "Het nieuwe wachtwoord moet minstens 12 tekens hebben.",
  "The two passwords do not match.": "De twee wachtwoorden komen niet overeen.",
  "Password changed.": "Wachtwoord gewijzigd.",
  "Switch to light mode": "Lichte modus aanzetten",
@@ -615,7 +613,6 @@
  "Spotify content not found or private.": "Spotify-inhoud niet gevonden of privé.",
  "Spotify is not responding right now.": "Spotify reageert nu niet.",
  "Origin refused.": "Herkomst geweigerd.",
- "Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).": "Toegang niet ingesteld: stel het secret OWNER_PASSWORD in (minstens 10 tekens).",
  "Too many attempts. Wait 15 minutes.": "Te veel pogingen. Wacht 15 minuten.",
  "Wrong password.": "Onjuist wachtwoord.",
  "Reset by e-mail is not turned on on this server.": "Resetten per e-mail staat niet aan op deze server.",
@@ -856,5 +853,7 @@
  "1 month": "1 maand",
  "{0} months": "{0} maanden",
  "1 year": "1 jaar",
- "{0} years": "{0} jaar"
+ "{0} years": "{0} jaar",
+ "Choose a password (200 characters at most).": "Kies een wachtwoord (maximaal 200 tekens).",
+ "Access not set up: define the OWNER_PASSWORD secret.": "Toegang niet ingesteld: stel het secret OWNER_PASSWORD in."
 }

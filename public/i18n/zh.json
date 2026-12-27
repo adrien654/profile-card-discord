@@ -254,7 +254,6 @@
  "Code received by e-mail": "邮件收到的验证码",
  "Current password": "当前密码",
  "New password": "新密码",
- "12 characters minimum.": "至少 12 个字符。",
  "Confirm the new password": "确认新密码",
  "The two new passwords do not match.": "两次输入的新密码不一致。",
  "Password changed. Other devices have been signed out.": "密码已更改。其他设备已退出登录。",
@@ -287,7 +286,6 @@
  "Access granted.": "已允许访问。",
  "Could not sign in.": "无法登录。",
  "Server unreachable. Check your connection.": "无法连接服务器。请检查网络。",
- "The new password must have at least 12 characters.": "新密码至少需要 12 个字符。",
  "The two passwords do not match.": "两次输入的密码不一致。",
  "Password changed.": "密码已更改。",
  "Switch to light mode": "切换到浅色模式",
@@ -615,7 +613,6 @@
  "Spotify content not found or private.": "未找到 Spotify 内容或内容为私密。",
  "Spotify is not responding right now.": "Spotify 暂时没有响应。",
  "Origin refused.": "来源被拒绝。",
- "Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).": "未配置访问：请设置 OWNER_PASSWORD 密钥（至少 10 个字符）。",
  "Too many attempts. Wait 15 minutes.": "尝试次数过多。请等待 15 分钟。",
  "Wrong password.": "密码错误。",
  "Reset by e-mail is not turned on on this server.": "此服务器未启用邮件重置。",
@@ -856,5 +853,7 @@
  "1 month": "1 个月",
  "{0} months": "{0} 个月",
  "1 year": "1 年",
- "{0} years": "{0} 年"
+ "{0} years": "{0} 年",
+ "Choose a password (200 characters at most).": "请选择密码（最多 200 个字符）。",
+ "Access not set up: define the OWNER_PASSWORD secret.": "未配置访问：请设置 OWNER_PASSWORD 密钥。"
 }

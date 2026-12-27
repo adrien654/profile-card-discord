@@ -27,7 +27,7 @@ You need two free accounts: [GitHub](https://github.com/signup) and [Cloudflare]
 
 2. Connect your GitHub account when asked. Cloudflare puts a copy of this project in it.
 3. Give your site a short name: it becomes part of its address.
-4. In `OWNER_PASSWORD`, choose a password of **10 characters or more** and keep it somewhere safe. Leave the rest as suggested.
+4. In `OWNER_PASSWORD`, choose a password and keep it somewhere safe: a long one is safer. Leave the rest as suggested.
 5. Start the deployment and wait for it to finish, then open the address ending in `.workers.dev`.
 6. Type the password you chose. There is no default one.
 
@@ -47,7 +47,7 @@ Your card is at your site's address, ready to share. To edit it later, add `/adm
 
 | Problem | What to do |
 |---|---|
-| "Access not set up" | The password is missing or shorter than 10 characters. Set it as explained below. |
+| "Access not set up" | The password is missing. Set it as explained below. |
 | Forgotten password, or password to change | In Cloudflare, open your Worker, then its settings, find the `OWNER_PASSWORD` secret under variables and secrets, and give it a new value. |
 | The page says it cannot be found | Wait a few minutes: a new address is not always ready at once. |
 | I want my own domain name | Add the domain to Cloudflare, then add it as a custom domain in your Worker's settings. |
@@ -116,7 +116,7 @@ cp .dev.vars.example .dev.vars
 npm run dev
 ```
 
-Write a password of 10 characters or more in `.dev.vars` first, then open <http://localhost:8787/admin>. Data stays in `.dev-data/`.
+Write a password in `.dev.vars` first, then open <http://localhost:8787/admin>. Data stays in `.dev-data/`.
 
 ### Put it online from a terminal
 

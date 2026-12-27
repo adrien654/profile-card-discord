@@ -254,7 +254,6 @@
  "Code received by e-mail": "ईमेल से मिला कोड",
  "Current password": "मौजूदा पासवर्ड",
  "New password": "नया पासवर्ड",
- "12 characters minimum.": "कम से कम 12 अक्षर।",
  "Confirm the new password": "नए पासवर्ड की पुष्टि करें",
  "The two new passwords do not match.": "दोनों नए पासवर्ड मेल नहीं खाते।",
  "Password changed. Other devices have been signed out.": "पासवर्ड बदल गया। बाकी डिवाइस साइन-आउट हो गए।",
@@ -287,7 +286,6 @@
  "Access granted.": "प्रवेश की अनुमति मिली।",
  "Could not sign in.": "साइन-इन नहीं हो सका।",
  "Server unreachable. Check your connection.": "सर्वर तक पहुँच नहीं। अपना कनेक्शन जाँचें।",
- "The new password must have at least 12 characters.": "नया पासवर्ड कम से कम 12 अक्षरों का होना चाहिए।",
  "The two passwords do not match.": "दोनों पासवर्ड मेल नहीं खाते।",
  "Password changed.": "पासवर्ड बदल गया।",
  "Switch to light mode": "लाइट मोड चालू करें",
@@ -615,7 +613,6 @@
  "Spotify content not found or private.": "Spotify सामग्री नहीं मिली या निजी है।",
  "Spotify is not responding right now.": "Spotify अभी जवाब नहीं दे रहा।",
  "Origin refused.": "स्रोत अस्वीकृत।",
- "Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).": "प्रवेश सेट नहीं: OWNER_PASSWORD सीक्रेट तय करें (कम से कम 10 अक्षर)।",
  "Too many attempts. Wait 15 minutes.": "बहुत सारी कोशिशें। 15 मिनट रुकें।",
  "Wrong password.": "ग़लत पासवर्ड।",
  "Reset by e-mail is not turned on on this server.": "इस सर्वर पर ईमेल से रीसेट चालू नहीं है।",
@@ -856,5 +853,7 @@
  "1 month": "1 महीना",
  "{0} months": "{0} महीने",
  "1 year": "1 साल",
- "{0} years": "{0} साल"
+ "{0} years": "{0} साल",
+ "Choose a password (200 characters at most).": "पासवर्ड चुनें (अधिकतम 200 अक्षर)।",
+ "Access not set up: define the OWNER_PASSWORD secret.": "प्रवेश सेट नहीं: OWNER_PASSWORD सीक्रेट तय करें।"
 }

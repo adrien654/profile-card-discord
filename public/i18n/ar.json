@@ -254,7 +254,6 @@
  "Code received by e-mail": "الرمز المستلم بالبريد",
  "Current password": "كلمة المرور الحالية",
  "New password": "كلمة المرور الجديدة",
- "12 characters minimum.": "12 حرفًا على الأقل.",
  "Confirm the new password": "تأكيد كلمة المرور الجديدة",
  "The two new passwords do not match.": "كلمتا المرور الجديدتان غير متطابقتين.",
  "Password changed. Other devices have been signed out.": "تم تغيير كلمة المرور وتسجيل خروج الأجهزة الأخرى.",
@@ -287,7 +286,6 @@
  "Access granted.": "تم السماح بالدخول.",
  "Could not sign in.": "تعذّر تسجيل الدخول.",
  "Server unreachable. Check your connection.": "تعذّر الوصول إلى الخادم. تحقق من اتصالك.",
- "The new password must have at least 12 characters.": "يجب ألا تقل كلمة المرور الجديدة عن 12 حرفًا.",
  "The two passwords do not match.": "كلمتا المرور غير متطابقتين.",
  "Password changed.": "تم تغيير كلمة المرور.",
  "Switch to light mode": "تفعيل الوضع الفاتح",
@@ -615,7 +613,6 @@
  "Spotify content not found or private.": "محتوى Spotify غير موجود أو خاص.",
  "Spotify is not responding right now.": "Spotify لا يستجيب حاليًا.",
  "Origin refused.": "رُفض المصدر.",
- "Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).": "الدخول غير مُعدّ: عيّن السر OWNER_PASSWORD (10 أحرف على الأقل).",
  "Too many attempts. Wait 15 minutes.": "محاولات كثيرة. انتظر 15 دقيقة.",
  "Wrong password.": "كلمة مرور خاطئة.",
  "Reset by e-mail is not turned on on this server.": "إعادة الضبط بالبريد غير مفعّلة على هذا الخادم.",
@@ -856,5 +853,7 @@
  "1 month": "شهر واحد",
  "{0} months": "{0} شهرًا",
  "1 year": "سنة واحدة",
- "{0} years": "{0} سنوات"
+ "{0} years": "{0} سنوات",
+ "Choose a password (200 characters at most).": "اختر كلمة مرور (200 حرف كحد أقصى).",
+ "Access not set up: define the OWNER_PASSWORD secret.": "الدخول غير مُعدّ: عيّن السر OWNER_PASSWORD."
 }

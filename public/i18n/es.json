@@ -254,7 +254,6 @@
  "Code received by e-mail": "Código recibido por correo",
  "Current password": "Contraseña actual",
  "New password": "Nueva contraseña",
- "12 characters minimum.": "12 caracteres como mínimo.",
  "Confirm the new password": "Confirmar la nueva contraseña",
  "The two new passwords do not match.": "Las dos contraseñas nuevas no coinciden.",
  "Password changed. Other devices have been signed out.": "Contraseña cambiada. Los demás dispositivos se han desconectado.",
@@ -287,7 +286,6 @@
  "Access granted.": "Acceso autorizado.",
  "Could not sign in.": "No se pudo iniciar sesión.",
  "Server unreachable. Check your connection.": "Servidor inaccesible. Comprueba tu conexión.",
- "The new password must have at least 12 characters.": "La nueva contraseña debe tener al menos 12 caracteres.",
  "The two passwords do not match.": "Las dos contraseñas no coinciden.",
  "Password changed.": "Contraseña cambiada.",
  "Switch to light mode": "Activar el modo claro",
@@ -615,7 +613,6 @@
  "Spotify content not found or private.": "Contenido de Spotify no encontrado o privado.",
  "Spotify is not responding right now.": "Spotify no responde por el momento.",
  "Origin refused.": "Origen rechazado.",
- "Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).": "Acceso no configurado: define el secreto OWNER_PASSWORD (10 caracteres como mínimo).",
  "Too many attempts. Wait 15 minutes.": "Demasiados intentos. Espera 15 minutos.",
  "Wrong password.": "Contraseña incorrecta.",
  "Reset by e-mail is not turned on on this server.": "El restablecimiento por correo no está activado en este servidor.",
@@ -856,5 +853,7 @@
  "1 month": "1 mes",
  "{0} months": "{0} meses",
  "1 year": "1 año",
- "{0} years": "{0} años"
+ "{0} years": "{0} años",
+ "Choose a password (200 characters at most).": "Elige una contraseña (200 caracteres como máximo).",
+ "Access not set up: define the OWNER_PASSWORD secret.": "Acceso no configurado: define el secreto OWNER_PASSWORD."
 }

@@ -147,7 +147,7 @@ const putPrompt = (name, min = 1) => {
 function putValue(name, value) { if (!value) return false; return wrangler(['secret', 'put', name], { input: `${value}\n` }).code === 0; }
 
 if (!existing.includes('OWNER_PASSWORD') || await yes('Change the dashboard password?', 'n')) {
-  console.log('   Type the dashboard password (10 characters minimum):');
+  console.log('   Type the dashboard password:');
   if (!putPrompt('OWNER_PASSWORD', 10)) fail('Password not saved.');
   ok('Password saved. Devices already signed in are signed out.');
 } else ok('Password already set.');

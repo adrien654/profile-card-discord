@@ -13,15 +13,15 @@ if (major < 22 || (major === 22 && minor < 13)) {
   process.exit(1);
 }
 if (!existsSync(vars)) {
-  console.log('\nWelcome! Choose the password of your dashboard (10 characters or more, no quotes).');
+  console.log('\nWelcome! Choose the password of your dashboard (no quotes).');
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   let pw = '';
   process.stdout.write('Password: ');
   for await (const line of rl) {
     pw = line.trim();
-    if (pw.length >= 10 && !pw.includes('"')) break;
+    if (pw && !pw.includes('"')) break;
     pw = '';
-    process.stdout.write('Too short, or contains a quote. Password: ');
+    process.stdout.write('Empty, or contains a quote. Password: ');
   }
   rl.close();
   if (!pw) process.exit(1);

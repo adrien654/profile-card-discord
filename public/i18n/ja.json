@@ -254,7 +254,6 @@
  "Code received by e-mail": "メールで届いたコード",
  "Current password": "現在のパスワード",
  "New password": "新しいパスワード",
- "12 characters minimum.": "12文字以上。",
  "Confirm the new password": "新しいパスワードの確認",
  "The two new passwords do not match.": "新しいパスワードが一致しません。",
  "Password changed. Other devices have been signed out.": "パスワードを変更しました。ほかの端末はログアウトされました。",
@@ -287,7 +286,6 @@
  "Access granted.": "アクセスを許可しました。",
  "Could not sign in.": "ログインできませんでした。",
  "Server unreachable. Check your connection.": "サーバーに接続できません。接続を確認してください。",
- "The new password must have at least 12 characters.": "新しいパスワードは12文字以上にしてください。",
  "The two passwords do not match.": "パスワードが一致しません。",
  "Password changed.": "パスワードを変更しました。",
  "Switch to light mode": "ライトモードにする",
@@ -615,7 +613,6 @@
  "Spotify content not found or private.": "Spotifyの内容が見つからないか、非公開です。",
  "Spotify is not responding right now.": "Spotifyが現在応答していません。",
  "Origin refused.": "送信元が拒否されました。",
- "Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).": "アクセスが未設定です。シークレットOWNER_PASSWORD（10文字以上）を設定してください。",
  "Too many attempts. Wait 15 minutes.": "試行回数が多すぎます。15分お待ちください。",
  "Wrong password.": "パスワードが違います。",
  "Reset by e-mail is not turned on on this server.": "このサーバーではメールでのリセットが有効ではありません。",
@@ -856,5 +853,7 @@
  "1 month": "1か月",
  "{0} months": "{0}か月",
  "1 year": "1年",
- "{0} years": "{0}年"
+ "{0} years": "{0}年",
+ "Choose a password (200 characters at most).": "パスワードを決めてください（200文字以内）。",
+ "Access not set up: define the OWNER_PASSWORD secret.": "アクセスが未設定です。シークレットOWNER_PASSWORDを設定してください。"
 }

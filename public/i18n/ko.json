@@ -254,7 +254,6 @@
  "Code received by e-mail": "이메일로 받은 코드",
  "Current password": "현재 비밀번호",
  "New password": "새 비밀번호",
- "12 characters minimum.": "12자 이상.",
  "Confirm the new password": "새 비밀번호 확인",
  "The two new passwords do not match.": "새 비밀번호가 서로 다릅니다.",
  "Password changed. Other devices have been signed out.": "비밀번호를 바꿨습니다. 다른 기기는 로그아웃되었습니다.",
@@ -287,7 +286,6 @@
  "Access granted.": "접근이 허용되었습니다.",
  "Could not sign in.": "로그인할 수 없습니다.",
  "Server unreachable. Check your connection.": "서버에 연결할 수 없습니다. 연결을 확인하세요.",
- "The new password must have at least 12 characters.": "새 비밀번호는 12자 이상이어야 합니다.",
  "The two passwords do not match.": "비밀번호가 서로 다릅니다.",
  "Password changed.": "비밀번호를 바꿨습니다.",
  "Switch to light mode": "밝은 모드로 전환",
@@ -615,7 +613,6 @@
  "Spotify content not found or private.": "Spotify 콘텐츠가 없거나 비공개입니다.",
  "Spotify is not responding right now.": "Spotify가 지금 응답하지 않습니다.",
  "Origin refused.": "출처가 거부되었습니다.",
- "Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).": "접근이 설정되지 않았습니다. OWNER_PASSWORD 시크릿을 설정하세요(10자 이상).",
  "Too many attempts. Wait 15 minutes.": "시도가 너무 많습니다. 15분 기다리세요.",
  "Wrong password.": "비밀번호가 틀렸습니다.",
  "Reset by e-mail is not turned on on this server.": "이 서버에서는 이메일 재설정이 꺼져 있습니다.",
@@ -856,5 +853,7 @@
  "1 month": "1개월",
  "{0} months": "{0}개월",
  "1 year": "1년",
- "{0} years": "{0}년"
+ "{0} years": "{0}년",
+ "Choose a password (200 characters at most).": "비밀번호를 정하세요(최대 200자).",
+ "Access not set up: define the OWNER_PASSWORD secret.": "접근이 설정되지 않았습니다. OWNER_PASSWORD 시크릿을 설정하세요."
 }

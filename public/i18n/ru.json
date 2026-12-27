@@ -254,7 +254,6 @@
  "Code received by e-mail": "Код из письма",
  "Current password": "Текущий пароль",
  "New password": "Новый пароль",
- "12 characters minimum.": "Не менее 12 символов.",
  "Confirm the new password": "Подтвердите новый пароль",
  "The two new passwords do not match.": "Новые пароли не совпадают.",
  "Password changed. Other devices have been signed out.": "Пароль изменён. Другие устройства отключены.",
@@ -287,7 +286,6 @@
  "Access granted.": "Доступ разрешён.",
  "Could not sign in.": "Не удалось войти.",
  "Server unreachable. Check your connection.": "Сервер недоступен. Проверьте соединение.",
- "The new password must have at least 12 characters.": "Новый пароль должен быть не короче 12 символов.",
  "The two passwords do not match.": "Пароли не совпадают.",
  "Password changed.": "Пароль изменён.",
  "Switch to light mode": "Включить светлую тему",
@@ -615,7 +613,6 @@
  "Spotify content not found or private.": "Содержимое Spotify не найдено или закрыто.",
  "Spotify is not responding right now.": "Spotify сейчас не отвечает.",
  "Origin refused.": "Источник отклонён.",
- "Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).": "Доступ не настроен: задайте секрет OWNER_PASSWORD (не менее 10 символов).",
  "Too many attempts. Wait 15 minutes.": "Слишком много попыток. Подождите 15 минут.",
  "Wrong password.": "Неверный пароль.",
  "Reset by e-mail is not turned on on this server.": "Сброс по почте на этом сервере не включён.",
@@ -856,5 +853,7 @@
  "1 month": "1 мес.",
  "{0} months": "{0} мес.",
  "1 year": "1 год",
- "{0} years": "{0} г."
+ "{0} years": "{0} г.",
+ "Choose a password (200 characters at most).": "Выберите пароль (не более 200 символов).",
+ "Access not set up: define the OWNER_PASSWORD secret.": "Доступ не настроен: задайте секрет OWNER_PASSWORD."
 }

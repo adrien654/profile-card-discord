@@ -783,8 +783,8 @@ function passwordGroup() {
   return head + `<p class="hint">A confirmation code is sent by e-mail before any change. Other devices are then signed out.</p>
     <form class="pw-form" data-pw="form" autocomplete="off">
       ${field('Current password', '<input class="input" type="password" name="current" autocomplete="current-password" required>')}
-      ${field('New password', '<input class="input" type="password" name="next" autocomplete="new-password" minlength="12" required>', '12 characters minimum.')}
-      ${field('Confirm the new password', '<input class="input" type="password" name="again" autocomplete="new-password" minlength="12" required>')}
+      ${field('New password', '<input class="input" type="password" name="next" autocomplete="new-password" required>')}
+      ${field('Confirm the new password', '<input class="input" type="password" name="again" autocomplete="new-password" required>')}
       ${w.emails.length === 1 ? `<p class="hint">The code will be sent to ${esc(w.emails[0])}.</p><input type="hidden" name="email" value="0">` : `<div class="field"><span>Send the code to</span><div class="pw-mails">${w.emails.map((m, i) => `<label class="pw-mail"><input type="radio" name="email" value="${i}" ${i === 0 ? 'checked' : ''}><span>${esc(m)}</span></label>`).join('')}</div></div>`}
       <div><button class="btn btn-sm btn-primary" type="submit">Send the code</button></div>
     </form></div>`;

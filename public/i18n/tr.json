@@ -254,7 +254,6 @@
  "Code received by e-mail": "E-postayla gelen kod",
  "Current password": "Mevcut parola",
  "New password": "Yeni parola",
- "12 characters minimum.": "En az 12 karakter.",
  "Confirm the new password": "Yeni parolayı onayla",
  "The two new passwords do not match.": "İki yeni parola aynı değil.",
  "Password changed. Other devices have been signed out.": "Parola değişti. Diğer cihazların oturumu kapatıldı.",
@@ -287,7 +286,6 @@
  "Access granted.": "Erişim verildi.",
  "Could not sign in.": "Giriş yapılamadı.",
  "Server unreachable. Check your connection.": "Sunucuya ulaşılamıyor. Bağlantını denetle.",
- "The new password must have at least 12 characters.": "Yeni parola en az 12 karakter olmalı.",
  "The two passwords do not match.": "İki parola aynı değil.",
  "Password changed.": "Parola değişti.",
  "Switch to light mode": "Açık temaya geç",
@@ -615,7 +613,6 @@
  "Spotify content not found or private.": "Spotify içeriği bulunamadı ya da gizli.",
  "Spotify is not responding right now.": "Spotify şu anda yanıt vermiyor.",
  "Origin refused.": "Kaynak reddedildi.",
- "Access not set up: define the OWNER_PASSWORD secret (10 characters minimum).": "Erişim ayarlanmamış: OWNER_PASSWORD gizli değerini tanımla (en az 10 karakter).",
  "Too many attempts. Wait 15 minutes.": "Çok fazla deneme. 15 dakika bekle.",
  "Wrong password.": "Yanlış parola.",
  "Reset by e-mail is not turned on on this server.": "Bu sunucuda e-postayla sıfırlama açık değil.",
@@ -856,5 +853,7 @@
  "1 month": "1 ay",
  "{0} months": "{0} ay",
  "1 year": "1 yıl",
- "{0} years": "{0} yıl"
+ "{0} years": "{0} yıl",
+ "Choose a password (200 characters at most).": "Bir şifre seç (en fazla 200 karakter).",
+ "Access not set up: define the OWNER_PASSWORD secret.": "Erişim ayarlanmamış: OWNER_PASSWORD gizli değerini tanımla."
 }

@@ -37,7 +37,7 @@ migrations_dir = "migrations"
 # MAIL_FROM = "noreply@example.com"
 
 # Secrets are never written here:
-#   OWNER_PASSWORD                              dashboard password, 10 characters or more
+#   OWNER_PASSWORD                              dashboard password
 #   CONFIRM_EMAILS                              optional, comma separated
 #   SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET    optional
 #   DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET    optional, for the "Sign in with Discord" button
