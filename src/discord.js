@@ -11,7 +11,7 @@ export function serverTag(g) {
   if (!g?.tag || g.identity_enabled === false || !flake(g.identity_guild_id)) return { text: '', guild: '', badge: '' };
   return { text: text(g.tag, 8), guild: String(g.identity_guild_id), badge: /^[0-9a-f_]{8,40}$/.test(g.badge || '') ? g.badge : '' };
 }
-export const account = (u) => ({ id: flake(u.id) ? String(u.id) : '', name: text(u.global_name || u.display_name || u.username, 40), flags: Number(u.public_flags) || 0, tag: serverTag(u.primary_guild) });
+export const account = (u) => ({ id: flake(u.id) ? String(u.id) : '', name: text(u.global_name || u.display_name || u.username, 40), flags: Number.isSafeInteger(u.public_flags) && u.public_flags > 0 ? u.public_flags : 0, tag: serverTag(u.primary_guild) });
 
 export function loginUrl(env, url, state) {
   const q = new URLSearchParams({ response_type: 'code', client_id: env.DISCORD_CLIENT_ID, scope: 'identify', redirect_uri: `${url.origin}/api/discord/callback`, state });

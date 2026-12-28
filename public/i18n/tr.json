@@ -855,5 +855,19 @@
  "1 year": "1 yıl",
  "{0} years": "{0} yıl",
  "Choose a password (200 characters at most).": "Bir şifre seç (en fazla 200 karakter).",
- "Access not set up: define the OWNER_PASSWORD secret.": "Erişim ayarlanmamış: OWNER_PASSWORD gizli değerini tanımla."
+ "Access not set up: define the OWNER_PASSWORD secret.": "Erişim ayarlanmamış: OWNER_PASSWORD gizli değerini tanımla.",
+ "Updates": "Güncellemeler",
+ "Version": "Sürüm",
+ "Checking…": "Denetleniyor…",
+ "Version {0} is available.": "{0} sürümü hazır.",
+ "Your card is up to date.": "Kartın güncel.",
+ "What is new": "Yenilikler",
+ "Automatic updates": "Otomatik güncellemeler",
+ "For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.": "Deploy to Cloudflare düğmesiyle oluşturulan kartlar için. Bir kez yapılır: GitHub hazır bir dosyayla açılır, “Commit changes” düğmesine bas. Sonra her yeni sürüm bir gün içinde kendiliğinden gelir.",
+ "Address of your copy on GitHub": "GitHub’daki kopyanın adresi",
+ "Turn on automatic updates": "Otomatik güncellemeleri aç",
+ "Your settings, card and pictures are kept. Changes you made to the code are replaced.": "Ayarların, kartın ve görsellerin korunur. Kodda yaptığın değişikliklerin yerine yenisi gelir.",
+ "GitHub address not recognised.": "GitHub adresi tanınmadı.",
+ "This is the original project: enter the address of your own copy.": "Bu asıl proje: kendi kopyanın adresini gir.",
+ "Too many attempts today. Try again tomorrow.": "Bugün çok fazla deneme yapıldı. Yarın yeniden dene."
 }

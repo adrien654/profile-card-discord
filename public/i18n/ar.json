@@ -855,5 +855,19 @@
  "1 year": "سنة واحدة",
  "{0} years": "{0} سنوات",
  "Choose a password (200 characters at most).": "اختر كلمة مرور (200 حرف كحد أقصى).",
- "Access not set up: define the OWNER_PASSWORD secret.": "الدخول غير مُعدّ: عيّن السر OWNER_PASSWORD."
+ "Access not set up: define the OWNER_PASSWORD secret.": "الدخول غير مُعدّ: عيّن السر OWNER_PASSWORD.",
+ "Updates": "التحديثات",
+ "Version": "الإصدار",
+ "Checking…": "جارٍ التحقق…",
+ "Version {0} is available.": "الإصدار {0} متاح.",
+ "Your card is up to date.": "بطاقتك محدّثة.",
+ "What is new": "الجديد",
+ "Automatic updates": "التحديثات التلقائية",
+ "For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.": "لبطاقة أُنشئت بزر Deploy to Cloudflare. مرة واحدة فقط: يفتح GitHub بملف جاهز، اضغط «Commit changes». بعدها يصل كل إصدار جديد تلقائيًا خلال يوم.",
+ "Address of your copy on GitHub": "عنوان نسختك على GitHub",
+ "Turn on automatic updates": "تفعيل التحديثات التلقائية",
+ "Your settings, card and pictures are kept. Changes you made to the code are replaced.": "تبقى إعداداتك وبطاقتك وصورك. تُستبدل التغييرات التي أجريتها في الكود.",
+ "GitHub address not recognised.": "عنوان GitHub غير معروف.",
+ "This is the original project: enter the address of your own copy.": "هذا هو المشروع الأصلي: أدخل عنوان نسختك.",
+ "Too many attempts today. Try again tomorrow.": "محاولات كثيرة اليوم. حاول مجددًا غدًا."
 }

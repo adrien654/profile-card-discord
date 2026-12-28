@@ -855,5 +855,19 @@
  "1 year": "1 年",
  "{0} years": "{0} 年",
  "Choose a password (200 characters at most).": "请选择密码（最多 200 个字符）。",
- "Access not set up: define the OWNER_PASSWORD secret.": "未配置访问：请设置 OWNER_PASSWORD 密钥。"
+ "Access not set up: define the OWNER_PASSWORD secret.": "未配置访问：请设置 OWNER_PASSWORD 密钥。",
+ "Updates": "更新",
+ "Version": "版本",
+ "Checking…": "正在检查…",
+ "Version {0} is available.": "版本 {0} 已发布。",
+ "Your card is up to date.": "你的名片已是最新。",
+ "What is new": "更新内容",
+ "Automatic updates": "自动更新",
+ "For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.": "适用于通过 Deploy to Cloudflare 按钮创建的名片。只需操作一次：GitHub 会打开一个准备好的文件，点击“Commit changes”。之后每个新版本会在一天内自动更新。",
+ "Address of your copy on GitHub": "你在 GitHub 上的副本地址",
+ "Turn on automatic updates": "开启自动更新",
+ "Your settings, card and pictures are kept. Changes you made to the code are replaced.": "你的设置、名片和图片都会保留。你对代码的改动会被替换。",
+ "GitHub address not recognised.": "无法识别的 GitHub 地址。",
+ "This is the original project: enter the address of your own copy.": "这是原始项目：请输入你自己副本的地址。",
+ "Too many attempts today. Try again tomorrow.": "今天尝试次数过多，请明天再试。"
 }

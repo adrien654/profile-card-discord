@@ -855,5 +855,19 @@
  "1 year": "1 ano",
  "{0} years": "{0} anos",
  "Choose a password (200 characters at most).": "Escolha uma senha (no máximo 200 caracteres).",
- "Access not set up: define the OWNER_PASSWORD secret.": "Acesso não configurado: defina o secret OWNER_PASSWORD."
+ "Access not set up: define the OWNER_PASSWORD secret.": "Acesso não configurado: defina o secret OWNER_PASSWORD.",
+ "Updates": "Atualizações",
+ "Version": "Versão",
+ "Checking…": "Verificando…",
+ "Version {0} is available.": "A versão {0} está disponível.",
+ "Your card is up to date.": "Seu cartão está atualizado.",
+ "What is new": "Novidades",
+ "Automatic updates": "Atualizações automáticas",
+ "For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.": "Para um cartão criado com o botão Deploy to Cloudflare. Só uma vez: o GitHub abre com um arquivo pronto, clique em “Commit changes”. Depois, cada nova versão chega sozinha em até um dia.",
+ "Address of your copy on GitHub": "Endereço da sua cópia no GitHub",
+ "Turn on automatic updates": "Ativar as atualizações automáticas",
+ "Your settings, card and pictures are kept. Changes you made to the code are replaced.": "Suas configurações, seu cartão e suas imagens são mantidos. As mudanças feitas no código são substituídas.",
+ "GitHub address not recognised.": "Endereço do GitHub não reconhecido.",
+ "This is the original project: enter the address of your own copy.": "Este é o projeto original: informe o endereço da sua própria cópia.",
+ "Too many attempts today. Try again tomorrow.": "Tentativas demais hoje. Tente de novo amanhã."
 }

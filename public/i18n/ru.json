@@ -855,5 +855,19 @@
  "1 year": "1 год",
  "{0} years": "{0} г.",
  "Choose a password (200 characters at most).": "Выберите пароль (не более 200 символов).",
- "Access not set up: define the OWNER_PASSWORD secret.": "Доступ не настроен: задайте секрет OWNER_PASSWORD."
+ "Access not set up: define the OWNER_PASSWORD secret.": "Доступ не настроен: задайте секрет OWNER_PASSWORD.",
+ "Updates": "Обновления",
+ "Version": "Версия",
+ "Checking…": "Проверка…",
+ "Version {0} is available.": "Доступна версия {0}.",
+ "Your card is up to date.": "Ваша карточка обновлена.",
+ "What is new": "Что нового",
+ "Automatic updates": "Автоматические обновления",
+ "For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.": "Для карточки, созданной кнопкой Deploy to Cloudflare. Нужно один раз: GitHub откроется с готовым файлом, нажмите «Commit changes». Затем каждая новая версия придёт сама в течение дня.",
+ "Address of your copy on GitHub": "Адрес вашей копии на GitHub",
+ "Turn on automatic updates": "Включить автоматические обновления",
+ "Your settings, card and pictures are kept. Changes you made to the code are replaced.": "Настройки, карточка и изображения сохраняются. Ваши изменения в коде заменяются.",
+ "GitHub address not recognised.": "Адрес GitHub не распознан.",
+ "This is the original project: enter the address of your own copy.": "Это исходный проект: укажите адрес своей копии.",
+ "Too many attempts today. Try again tomorrow.": "Слишком много попыток сегодня. Повторите завтра."
 }

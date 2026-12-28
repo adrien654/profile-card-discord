@@ -855,5 +855,19 @@
  "1 year": "1 jaar",
  "{0} years": "{0} jaar",
  "Choose a password (200 characters at most).": "Kies een wachtwoord (maximaal 200 tekens).",
- "Access not set up: define the OWNER_PASSWORD secret.": "Toegang niet ingesteld: stel het secret OWNER_PASSWORD in."
+ "Access not set up: define the OWNER_PASSWORD secret.": "Toegang niet ingesteld: stel het secret OWNER_PASSWORD in.",
+ "Updates": "Updates",
+ "Version": "Versie",
+ "Checking…": "Controleren…",
+ "Version {0} is available.": "Versie {0} is beschikbaar.",
+ "Your card is up to date.": "Je kaart is bijgewerkt.",
+ "What is new": "Wat is er nieuw",
+ "Automatic updates": "Automatische updates",
+ "For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.": "Voor een kaart gemaakt met de knop Deploy to Cloudflare. Eén keer doen: GitHub opent met een kant-en-klaar bestand, klik op “Commit changes”. Elke nieuwe versie komt daarna vanzelf binnen een dag.",
+ "Address of your copy on GitHub": "Adres van je kopie op GitHub",
+ "Turn on automatic updates": "Automatische updates inschakelen",
+ "Your settings, card and pictures are kept. Changes you made to the code are replaced.": "Je instellingen, kaart en afbeeldingen blijven behouden. Wijzigingen in de code worden vervangen.",
+ "GitHub address not recognised.": "GitHub-adres niet herkend.",
+ "This is the original project: enter the address of your own copy.": "Dit is het originele project: voer het adres van je eigen kopie in.",
+ "Too many attempts today. Try again tomorrow.": "Te veel pogingen vandaag. Probeer het morgen opnieuw."
 }

@@ -1,4 +1,4 @@
-import { sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE, pickRepos, parseDiscordId, discordAge } from '../public/js/schema.js';
+import { VERSION, sanitizeProfile, defaultProfile, USERNAME_RE, RESERVED, MEDIA_RE, pickRepos, parseDiscordId, discordAge } from '../public/js/schema.js';
 import { stripMetadata } from './strip.js';
 import { githubData } from './github.js';
 import { loginUrl, readAccount, readIcon, readPresence } from './discord.js';
@@ -754,6 +754,22 @@ async function discordLogin(req, env, url, user, back) {
   return end('ok');
 }
 
+// ---------- updates ----------
+// Latest published version of the project, asked to GitHub at most every 6 hours, for the owner only.
+async function updateInfo(ctx) {
+  const cache = globalThis.caches?.default; const key = 'https://cache.invalid/update/v1';
+  const hit = cache && await cache.match(key);
+  let latest = hit ? await hit.text() : '';
+  if (!hit) {
+    try {
+      const r = await fetch('https://api.github.com/repos/adrien654/profile-card-discord/releases/latest', { headers: { 'user-agent': 'profile-card', accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(6000) });
+      latest = /^v(\d+\.\d+\.\d+)$/.exec((await r.json()).tag_name)?.[1] || '';
+    } catch (e) { console.warn('update', e.message); }
+    if (cache) ctx.waitUntil(cache.put(key, new Response(latest, { headers: { 'cache-control': `public, max-age=${latest ? 21600 : 600}` } })));
+  }
+  return json({ version: VERSION, latest });
+}
+
 // ---------- API ----------
 async function api(req, env, url, ctx) {
   const path = url.pathname;
@@ -765,6 +781,8 @@ async function api(req, env, url, ctx) {
     const password = String(b.password || '');
     if (!(await pwStamp(env))) return err(503, 'Access not set up: define the OWNER_PASSWORD secret.');
     const device = await knownDevice(req, env, url);
+    // Short passwords are allowed: from a device never used before, one connection gets 60 tries a day.
+    if (!device && await limited(env, 'lj:' + clientIp(req), 60, 864e5)) return err(429, 'Too many attempts today. Try again tomorrow.');
     if (device ? await limited(env, 'ld:' + device, 20, 900e3) : await limited(env, 'li:' + clientIp(req), 20, 900e3) || await limited(env, 'lg', 60, 900e3)) {
       return err(429, 'Too many attempts. Wait 15 minutes.');
     }
@@ -850,6 +868,7 @@ async function api(req, env, url, ctx) {
   if ((m = path.match(/^\/api\/discord\/(login|callback)$/)) && method === 'GET') return user ? discordLogin(req, env, url, user, m[1] === 'callback') : redirect('/admin');
   if (!user) return err(401, 'Please sign in.');
 
+  if (path === '/api/update' && method === 'GET') return updateInfo(ctx);
   if (path === '/api/me' && method === 'GET') {
     const [profile, media, quota, meta, views] = await Promise.all([
       loadProfile(env, user, { drafts: true }),

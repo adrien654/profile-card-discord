@@ -3,6 +3,9 @@
 Run the project locally with `npm run dev` (see the README). There is nothing to build.
 Run `npm test` before sending a change: it needs no dependency and uses its own temporary database.
 
+Cards update by themselves from the latest release (`public/auto-update.yml`). A release must therefore work with the `wrangler.toml` people
+already have, and only add new files to `migrations/`. The version is written in `package.json` and `public/js/schema.js`.
+
 ## Fix or add a translation
 
 The code is written in English. `public/i18n/<language>.json` maps each English text to its translation:

@@ -2,11 +2,12 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { once } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { VERSION } from '../public/js/schema.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(path.join(os.tmpdir(), 'card-first-'));
@@ -27,4 +28,17 @@ test('new card: sign-in page first, then the card for everyone from the first si
   assert.equal((await home()).headers.get('location'), '/admin');
   assert.equal((await login('abc')).status, 200);
   assert.equal((await home()).status, 200);
+});
+
+test('updates: one version number, a file GitHub can run, nothing for strangers', async () => {
+  assert.equal(JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version, VERSION);
+  assert.ok(readFileSync(path.join(root, `docs/releases/v${VERSION}.md`), 'utf8').includes(`v${VERSION}.zip`));
+  const file = await (await fetch(B + '/auto-update.yml')).text();
+  assert.ok(file.includes('contents: write') && !file.includes('\t') && !/uses:/.test(file)); // no code from anyone else
+  assert.equal((await fetch(B + '/api/update')).status, 401);
+});
+
+test('sign-in: a wrong password is refused, however short the right one is', async () => {
+  const codes = []; for (let i = 0; i < 5; i++) codes.push((await login('wrong')).status);
+  assert.ok(codes.every((c) => c === 401));
 });

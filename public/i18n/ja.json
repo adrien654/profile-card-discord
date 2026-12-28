@@ -855,5 +855,19 @@
  "1 year": "1年",
  "{0} years": "{0}年",
  "Choose a password (200 characters at most).": "パスワードを決めてください（200文字以内）。",
- "Access not set up: define the OWNER_PASSWORD secret.": "アクセスが未設定です。シークレットOWNER_PASSWORDを設定してください。"
+ "Access not set up: define the OWNER_PASSWORD secret.": "アクセスが未設定です。シークレットOWNER_PASSWORDを設定してください。",
+ "Updates": "アップデート",
+ "Version": "バージョン",
+ "Checking…": "確認中…",
+ "Version {0} is available.": "バージョン{0}が利用できます。",
+ "Your card is up to date.": "カードは最新です。",
+ "What is new": "新機能",
+ "Automatic updates": "自動アップデート",
+ "For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.": "Deploy to Cloudflareボタンで作成したカード用です。最初の一度だけ：準備済みのファイルがGitHubで開くので「Commit changes」を押してください。以降、新しいバージョンは1日以内に自動で届きます。",
+ "Address of your copy on GitHub": "GitHubにあるあなたのコピーのアドレス",
+ "Turn on automatic updates": "自動アップデートをオンにする",
+ "Your settings, card and pictures are kept. Changes you made to the code are replaced.": "設定、カード、画像はそのまま残ります。コードに加えた変更は置き換えられます。",
+ "GitHub address not recognised.": "GitHubのアドレスを認識できません。",
+ "This is the original project: enter the address of your own copy.": "これは元のプロジェクトです。自分のコピーのアドレスを入力してください。",
+ "Too many attempts today. Try again tomorrow.": "本日の試行回数が多すぎます。明日もう一度お試しください。"
 }

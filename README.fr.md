@@ -54,6 +54,15 @@ Votre carte se trouve à l’adresse de votre site, prête à être partagée. P
 
 Taille maximale : 5 Mo par image, 12 Mo par son, 20 Mo par vidéo, 60 Mo au total. Les grandes photos sont réduites automatiquement.
 
+### La garder à jour
+
+Dans le tableau de bord, ouvrez **Réglages › Mises à jour**, collez l’adresse de la copie créée par Cloudflare dans votre compte GitHub, puis cliquez
+sur **Activer les mises à jour automatiques** et sur **Commit changes**. C’est à faire une seule fois.
+
+Chaque jour, votre copie cherche ensuite une nouvelle version ici, la prend, et Cloudflare la met en ligne. Vos réglages, votre carte et vos images
+sont gardés ; les changements faits dans le code sont remplacés. Une carte plus ancienne peut aussi l’activer : créez le fichier
+`.github/workflows/auto-update.yml` dans votre copie avec le contenu de [`public/auto-update.yml`](public/auto-update.yml). Pour arrêter, supprimez ce fichier.
+
 ## Essayer d’abord sur votre ordinateur
 
 1. Installez [Node.js](https://nodejs.org) (22.13 ou plus récent).

@@ -855,5 +855,19 @@
  "1 year": "1 साल",
  "{0} years": "{0} साल",
  "Choose a password (200 characters at most).": "पासवर्ड चुनें (अधिकतम 200 अक्षर)।",
- "Access not set up: define the OWNER_PASSWORD secret.": "प्रवेश सेट नहीं: OWNER_PASSWORD सीक्रेट तय करें।"
+ "Access not set up: define the OWNER_PASSWORD secret.": "प्रवेश सेट नहीं: OWNER_PASSWORD सीक्रेट तय करें।",
+ "Updates": "अपडेट",
+ "Version": "संस्करण",
+ "Checking…": "जाँच हो रही है…",
+ "Version {0} is available.": "संस्करण {0} उपलब्ध है।",
+ "Your card is up to date.": "आपका कार्ड अपडेट है।",
+ "What is new": "नया क्या है",
+ "Automatic updates": "स्वचालित अपडेट",
+ "For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.": "Deploy to Cloudflare बटन से बने कार्ड के लिए। बस एक बार: GitHub तैयार फ़ाइल के साथ खुलता है, “Commit changes” दबाएँ। फिर हर नया संस्करण एक दिन के भीतर अपने आप आता है।",
+ "Address of your copy on GitHub": "GitHub पर आपकी कॉपी का पता",
+ "Turn on automatic updates": "स्वचालित अपडेट चालू करें",
+ "Your settings, card and pictures are kept. Changes you made to the code are replaced.": "आपकी सेटिंग्स, कार्ड और छवियाँ बनी रहती हैं। कोड में किए बदलाव बदल दिए जाते हैं।",
+ "GitHub address not recognised.": "GitHub पता पहचाना नहीं गया।",
+ "This is the original project: enter the address of your own copy.": "यह मूल प्रोजेक्ट है: अपनी कॉपी का पता डालें।",
+ "Too many attempts today. Try again tomorrow.": "आज बहुत ज़्यादा कोशिशें हुईं। कल फिर कोशिश करें।"
 }

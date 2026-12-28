@@ -124,6 +124,8 @@ const ctx = { waitUntil: (p) => Promise.resolve(p).catch(() => {}) };
 const PORT = Number(process.env.PORT) || 8787;
 
 http.createServer(async (req, res) => {
+  // Only this computer: another site cannot reach the server through a made-up address.
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '')) { res.writeHead(403); res.end(); return; }
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost:' + PORT}`);
     const headers = new Headers();

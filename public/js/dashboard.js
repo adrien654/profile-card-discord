@@ -1,4 +1,4 @@
-import { OPTIONS, FONTS, FONT_NAMES, GRADIENTS, BADGES, CARD_ITEMS, SECTION_TYPES, rid, safeUrl, fontUrl, parseSpotify, parseSpotifyTracks, parseGithub, parseDiscordId, DISCORD_STEPS, defaultProfile, sanitizeProfile } from './schema.js';
+import { OPTIONS, FONTS, FONT_NAMES, GRADIENTS, BADGES, CARD_ITEMS, SECTION_TYPES, VERSION, rid, safeUrl, fontUrl, parseSpotify, parseSpotifyTracks, parseGithub, parseDiscordId, DISCORD_STEPS, defaultProfile, sanitizeProfile } from './schema.js';
 import { APPS, LINK_ICONS, BADGE_ICONS, UI, svg } from './icons.js';
 import { loadGithub } from './github.js';
 import { discordBadges, stepText } from './discord.js';
@@ -24,7 +24,7 @@ const PANELS = [
   ['templates', 'Templates', 'look'], ['card', 'Card', 'look'], ['frames', 'Frames', 'look'], ['background', 'Background', 'look'], ['intro', 'Welcome screen', 'look'],
   ['motion', 'Movement', 'anim'], ['effects', 'Effects', 'anim'], ['cursor', 'Cursor', 'anim'], ['tab', 'Browser tab', 'anim'],
   ['media', 'Media', 'files'],
-  ['account', 'Account', 'settings'], ['crm', 'Dashboard', 'settings'], ['advanced', 'Advanced', 'settings'], ['backups', 'Backups', 'settings'],
+  ['account', 'Account', 'settings'], ['crm', 'Dashboard', 'settings'], ['advanced', 'Advanced', 'settings'], ['backups', 'Backups', 'settings'], ['updates', 'Updates', 'settings'],
 ];
 const sectionOf = (k) => PANELS.find((p) => p[0] === k)[2];
 const lastPage = {};
@@ -754,6 +754,39 @@ P.advanced = () => `<h1>Advanced</h1>
     <div class="row"><button type="button" class="btn btn-sm" data-act="export">Export</button><label class="btn btn-sm">Import<input type="file" accept="application/json,.json" data-import hidden></label></div></div>
   <div class="group"><h2>Reset everything</h2><p class="hint">Restores the original look without touching your content. A backup is made first.</p><div><button type="button" class="btn btn-sm btn-danger" data-act="reset-look">Reset the look</button></div></div>`;
 
+// ---------------- updates ----------------
+S.update = null; // latest published version, once read ('' if GitHub does not answer)
+const newer = (a, b) => { const [x, y] = [a, b].map((v) => v.split('.').map(Number)); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+P.updates = () => {
+  const u = S.update;
+  const status = u === null ? 'Checking…' : !u ? 'GitHub is not responding right now.' : newer(u, VERSION) ? `Version ${u} is available.` : 'Your card is up to date.';
+  return `<h1>Updates</h1><div class="group"><h2>Version</h2><p class="notice${u && newer(u, VERSION) ? ' warn' : ''}"><strong translate="no">${VERSION}</strong> <span>${status}</span></p>
+    <div><a class="btn btn-sm" href="https://github.com/adrien654/profile-card-discord/releases" target="_blank" rel="noopener noreferrer">What is new</a></div></div>
+  <div class="group"><h2>Automatic updates</h2><p class="hint">For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.</p>
+    <form class="pw-form" data-update>${field('Address of your copy on GitHub', '<input class="input" name="repo" maxlength="200" placeholder="https://github.com/your-name/your-card" spellcheck="false" autocomplete="off" autocapitalize="none" required>')}
+    <div><button class="btn btn-sm btn-primary" type="submit">Turn on automatic updates</button></div></form>
+    <p class="hint">Your settings, card and pictures are kept. Changes you made to the code are replaced.</p></div>`;
+};
+async function readUpdate() {
+  if (S.update !== null) return;
+  try { S.update = (await api('/api/update')).latest; } catch { S.update = ''; }
+  if (S.panel === 'updates') renderPanel();
+}
+document.addEventListener('submit', async (e) => {
+  const f = e.target.closest('[data-update]');
+  if (!f) return;
+  e.preventDefault();
+  const m = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w-]{1,39})\/([\w.-]{1,100}?)(?:\.git)?(?:[/?#].*)?$/i.exec(String(new FormData(f).get('repo')).trim());
+  if (!m) { toast('GitHub address not recognised.', true); return; }
+  if (/^adrien654\/profile-card-discord$/i.test(`${m[1]}/${m[2]}`)) { toast('This is the original project: enter the address of your own copy.', true); return; }
+  const tab = window.open('', '_blank'); // opened during the click, or the browser would block it
+  try {
+    const r = await fetch('/auto-update.yml'); if (!r.ok) throw new Error();
+    const url = `https://github.com/${m[1]}/${m[2]}/new/main?${new URLSearchParams({ filename: '.github/workflows/auto-update.yml', value: await r.text() })}`;
+    if (tab) { tab.opener = null; tab.location = url; } else location.href = url;
+  } catch { tab?.close(); toast('Something went wrong.', true); }
+});
+
 P.account = () => `<h1>Account</h1>
   <div class="group"><h2>Public address</h2>
     <p class="hint"><span>This area:</span> <code translate="no">${esc(location.host)}/admin</code></p>
@@ -837,6 +870,7 @@ function renderPanel() {
   if (S.panel === 'music') checkSpotifyApi();
   if (S.panel === 'github') readGithub();
   if (S.panel === 'discord') readDiscord();
+  if (S.panel === 'updates') readUpdate();
   if (S.panel === 'overview') wireChart(el.querySelector('[data-chart]'), viewDays(), CHART);
   $('panel').querySelectorAll('.lang-select').forEach(langSelect);
   tabDemo();
@@ -914,7 +948,7 @@ const SYNONYMS = [
   ['favicon icon tab', 'tab'], ['nickname username animation status pronouns clock', 'profile'], ['glass liquid transparency tint opacity width radius banner', 'card'],
   ['wallpaper video image pattern', 'background'], ['snow rain stars sakura petals', 'background'],
   ['spotify playlist sound audio', 'music'], ['discord steam social', 'links'], ['github projects repositories repos activity contributions', 'github'], ['order position hide move reorder layout', 'order'], ['blocks sections long page', 'page'], ['discord badges nitro status activity tag server game online', 'discord'],
-  ['password sign out language', 'account'], ['theme', 'templates'], ['restore backup', 'backups'], ['favicon icon logo color colour accent theme dashboard crm', 'crm'], ['mouse pointer', 'cursor'],
+  ['password sign out language', 'account'], ['theme', 'templates'], ['restore backup', 'backups'], ['update version upgrade automatic', 'updates'], ['favicon icon logo color colour accent theme dashboard crm', 'crm'], ['mouse pointer', 'cursor'],
   ['intro logo click enter', 'intro'], ['tilt reveal', 'motion'], ['decoration photo avatar pfp border frame', 'frames'],
   ['border shine aurora click smooth performance lag', 'effects'], ['css export import json reset language', 'advanced'],
 ];

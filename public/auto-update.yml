@@ -1,0 +1,39 @@
+# Keeps this card up to date: every day, the latest published version of the project is copied here,
+# then Cloudflare puts it online. Your settings (wrangler.toml), card and pictures are not touched.
+# Changes you made to the code itself are replaced. To stop, delete this file.
+name: Update the card
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: update-the-card
+jobs:
+  update:
+    if: github.repository != 'adrien654/profile-card-discord'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FROM: adrien654/profile-card-discord
+    steps:
+      - shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" card
+          # GitHub stops schedules after 60 quiet days: this keeps the daily check alive.
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/auto-update.yml/enable" || true
+          tag=$(gh api "repos/$FROM/releases/latest" --jq .tag_name)
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          new=${tag#v}; now=$(jq -r .version card/package.json)
+          if [ "$new" = "$now" ] || [ "$(printf '%s\n' "$new" "$now" | sort -V | tail -1)" = "$now" ]; then echo "Up to date ($now)"; exit 0; fi
+          mkdir new; gh api "repos/$FROM/tarball/$tag" | tar -xz -C new --strip-components=1
+          [ -f new/src/worker.js ] && [ -f new/public/dashboard.html ]
+          for d in src public dev scripts test; do rm -rf "card/$d"; cp -r "new/$d" "card/$d"; done
+          mkdir -p card/migrations; cp new/migrations/*.sql card/migrations/
+          cp new/package.json new/README.md new/README.fr.md new/LICENSE card/
+          cd card; git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Update to $tag"
+          git push -q; echo "Updated from $now to $new"

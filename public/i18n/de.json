@@ -855,5 +855,19 @@
  "1 year": "1 Jahr",
  "{0} years": "{0} Jahre",
  "Choose a password (200 characters at most).": "Wähle ein Passwort (höchstens 200 Zeichen).",
- "Access not set up: define the OWNER_PASSWORD secret.": "Zugang nicht eingerichtet: Setze das Secret OWNER_PASSWORD."
+ "Access not set up: define the OWNER_PASSWORD secret.": "Zugang nicht eingerichtet: Setze das Secret OWNER_PASSWORD.",
+ "Updates": "Updates",
+ "Version": "Version",
+ "Checking…": "Wird geprüft…",
+ "Version {0} is available.": "Version {0} ist verfügbar.",
+ "Your card is up to date.": "Deine Karte ist aktuell.",
+ "What is new": "Neuigkeiten",
+ "Automatic updates": "Automatische Updates",
+ "For a card made with the Deploy to Cloudflare button. To do once: GitHub opens with a file ready, press “Commit changes”. Each new version then arrives by itself within a day.": "Für eine Karte, die mit der Schaltfläche Deploy to Cloudflare erstellt wurde. Nur einmal nötig: GitHub öffnet sich mit einer fertigen Datei, klicke auf „Commit changes“. Danach kommt jede neue Version innerhalb eines Tages von selbst.",
+ "Address of your copy on GitHub": "Adresse deiner Kopie auf GitHub",
+ "Turn on automatic updates": "Automatische Updates einschalten",
+ "Your settings, card and pictures are kept. Changes you made to the code are replaced.": "Einstellungen, Karte und Bilder bleiben erhalten. Eigene Änderungen am Code werden ersetzt.",
+ "GitHub address not recognised.": "GitHub-Adresse nicht erkannt.",
+ "This is the original project: enter the address of your own copy.": "Das ist das Originalprojekt: Gib die Adresse deiner eigenen Kopie ein.",
+ "Too many attempts today. Try again tomorrow.": "Zu viele Versuche heute. Versuche es morgen erneut."
 }

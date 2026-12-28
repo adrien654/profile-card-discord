@@ -112,6 +112,7 @@ export const GRADIENTS = {
   matrix: ['#000000', '#0bd16a'],
 };
 
+export const VERSION = '1.7.0'; // same as package.json (checked by the tests)
 export const CARD_ITEMS = [['avatar', 'Avatar'], ['name', 'Name'], ['status', 'Status'], ['details', 'Pronouns, location and time'], ['badges', 'Badges'], ['discord', 'Discord badges'], ['bio', 'Bio'], ['activity', 'Discord activity'], ['links', 'Links'], ['player', 'Audio player'], ['spotify', 'Spotify'], ['github', 'GitHub'], ['views', 'Number of views']];
 
 // Spotify embed: only a content type and its 22-character ID are kept, never the pasted HTML.

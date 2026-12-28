@@ -54,6 +54,17 @@ Your card is at your site's address, ready to share. To edit it later, add `/adm
 
 Pictures can be 5 MB, sounds 12 MB and videos 20 MB, with 60 MB in total. Large photos are reduced automatically.
 
+### Keep it up to date
+
+In the dashboard, open **Settings › Updates**, paste the address of the copy Cloudflare made in your GitHub account, then press
+**Turn on automatic updates** and **Commit changes**. This is done once: Cloudflare leaves this file out when it copies the project.
+
+Every day, your copy then looks for a new release here, takes it, and Cloudflare puts it online. Your `wrangler.toml`, card and pictures are
+kept; changes you made to the code are replaced. An older card can turn it on too: create the file `.github/workflows/auto-update.yml` in your
+copy with the content of [`public/auto-update.yml`](public/auto-update.yml). To stop, delete that file.
+
+This means trusting future versions of this project. To choose each update yourself, leave it off: the same page tells you when a version is out.
+
 ## Try it on your computer first
 
 1. Install [Node.js](https://nodejs.org) (22.13 or later).
