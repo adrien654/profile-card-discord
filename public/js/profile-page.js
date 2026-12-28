@@ -46,7 +46,7 @@ function roundFavicon(key) {
   img.onload = () => {
     const c = document.createElement('canvas');
     c.width = c.height = 64;
-    const g = c.getContext('2d');
+    const g = c.getContext('2d', { willReadFrequently: true }); // read back right away, without a detour by the graphics card
     const side = Math.min(img.naturalWidth, img.naturalHeight);
     g.beginPath(); g.arc(32, 32, 32, 0, Math.PI * 2); g.clip();
     g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 64, 64);

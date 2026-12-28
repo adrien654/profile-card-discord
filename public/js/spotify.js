@@ -72,7 +72,7 @@ function mountDeck(box, sp, sig, j) {
     if (+b.dataset.d) go(i + +b.dataset.d); else if (!on) go(i); else player.tell(paused ? 'sp-resume' : 'sp-pause');
   }, sig);
   paint();
-  return () => { turn(false); player.close(false); };
+  return () => { turn(false); player.close(); };
 }
 
 export function mountSpotify(box, sp, sig, coverFx = 'none') {
@@ -81,7 +81,7 @@ export function mountSpotify(box, sp, sig, coverFx = 'none') {
   const simple = sp.view === 'vinyl' || sp.view === 'cover';
   box.innerHTML = simple ? '<div class="pf-sp pf-deck is-loading" aria-busy="true"></div>' : `<div class="pf-sp is-loading${sp.compact ? ' compact' : ''}${sp.type === 'track' ? ' single' : ''}" aria-busy="true">${'<div class="pf-sp-skel"><i></i><span></span></div>'.repeat(sp.type === 'track' ? 1 : sp.compact ? 3 : 5)}</div>`;
   let dead = false; let stopDeck = () => {}; let player = null;
-  const stop = () => { dead = true; stopDeck(); player?.close(false); };
+  const stop = () => { dead = true; stopDeck(); player?.close(); };
   sig.signal.addEventListener('abort', stop);
 
   loadList(sp).then((j) => {
@@ -104,16 +104,23 @@ export function mountSpotify(box, sp, sig, coverFx = 'none') {
       const b = e.target.closest('[data-sp-track]');
       if (b) play(b);
     }, sig);
+    // The track under the mouse is loaded while nothing plays: the click then starts at once.
+    let soon = 0;
+    box.querySelector('.pf-sp-list').addEventListener('pointerover', (e) => {
+      const b = e.target.closest('[data-sp-track]'); clearTimeout(soon);
+      if (b && e.pointerType === 'mouse') soon = setTimeout(() => player.prepare(b.dataset.spTrack), 120);
+    }, sig);
+    box.querySelector('.pf-sp-list').addEventListener('pointerleave', () => clearTimeout(soon), sig);
   }).catch(() => { if (!dead) box.innerHTML = embedHtml(sp); });
 
-  function close(rebuild = true) {
-    player?.close(rebuild);
+  function close() {
+    player?.stop();
     const st = box.querySelector('.pf-sp-stop');
     if (st) st.hidden = true;
     box.querySelectorAll('[data-sp-track].on').forEach((x) => x.classList.remove('on'));
   }
   function play(btn) {
-    if (btn.classList.contains('on') && player.open) { close(); return; } // second click on the same track stops it
+    if (btn.classList.contains('on')) { close(); return; } // second click on the same track stops it
     box.querySelectorAll('[data-sp-track].on').forEach((x) => x.classList.remove('on'));
     btn.classList.add('on');
     box.querySelector('.pf-sp-stop').hidden = false;
@@ -129,10 +136,11 @@ export function mountSpotify(box, sp, sig, coverFx = 'none') {
 
 // The player frame (/sp-player) is loaded ahead of time, collapsed, with the first track ready, once the
 // block is on screen: a click then only switches the track instead of loading Spotify's player first.
-// Stop removes the frame (the sound is cut at once) and a fresh one is prepared right after.
+// Stop pauses and hides it: the frame stays ready for the next click.
 function makePlayer(root, sig, firstId, onState = () => {}) {
-  const uriOf = (id) => `spotify:track:${id}`; const first = uriOf(firstId); const now = root.querySelector('.pf-sp-now');
-  let frame = null; let ready = false; let pending = ''; let dead = false;
+  const uriOf = (id) => `spotify:track:${id}`; let first = uriOf(firstId); // track loaded ahead of the click
+  const now = root.querySelector('.pf-sp-now');
+  let frame = null; let ready = false; let pending = ''; let dead = false; let again = false; // again: one new start per click
   const post = (m) => frame?.contentWindow?.postMessage(m, location.origin);
   function makeFrame() {
     if (frame || dead) return;
@@ -144,41 +152,50 @@ function makePlayer(root, sig, firstId, onState = () => {}) {
     frame.tabIndex = -1;
     now.replaceChildren(frame);
   }
-  function close(rebuild = true) {
-    pending = '';
-    if (frame) { try { post({ type: 'sp-stop' }); } catch {} frame.remove(); }
-    frame = null; ready = false; dead = !rebuild;
+  function close() { // the card is leaving: the frame goes, and its sound with it
+    pending = ''; ready = false; dead = true;
+    frame?.remove(); frame = null;
     now.classList.remove('show'); now.replaceChildren();
-    if (rebuild) setTimeout(makeFrame, 400);
   }
-  const send = (uri) => { post({ type: 'sp-play', uri }); pending = ''; };
+  function stop() {
+    pending = '';
+    if (frame) post({ type: 'sp-stop' }); else now.replaceChildren(); // no frame: only an error message
+    now.classList.remove('show');
+  }
+  const send = (uri) => { post({ type: 'sp-play', uri }); first = uri; pending = ''; };
+  function prepare(id) {
+    const uri = uriOf(id);
+    if (uri === first || now.classList.contains('show')) return; // already loaded, or the player is in use
+    first = uri;
+    if (!frame) makeFrame(); else if (ready) post({ type: 'sp-preload', uri });
+  }
   const io = new IntersectionObserver((en) => {
     if (!en.some((x) => x.isIntersecting)) return;
     io.disconnect();
     // Spotify's player is heavy: wait for an idle moment so it never cuts into the card's entrance.
-    const t = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(makeFrame, { timeout: 3000 }) : makeFrame()), 1500);
+    const t = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(makeFrame, { timeout: 2000 }) : makeFrame()), 700);
     sig.signal.addEventListener('abort', () => clearTimeout(t));
   });
   io.observe(root);
   sig.signal.addEventListener('abort', () => io.disconnect());
   root.addEventListener('pointerenter', makeFrame, { ...sig, once: true }); // hovering the block loads it at once
-  window.addEventListener('pagehide', () => close(false), sig);
+  window.addEventListener('pagehide', close, sig);
   window.addEventListener('pageshow', (e) => { if (e.persisted) { dead = false; makeFrame(); } }, sig);
   window.addEventListener('message', (e) => {
     if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
     if (e.data?.type === 'sp-ready') { ready = true; if (pending) send(pending); else post({ type: 'sp-preload', uri: first }); }
     if (e.data?.type === 'sp-state') onState(e.data);
+    if (e.data?.type === 'sp-lost' && !again && now.classList.contains('show')) { again = true; frame.remove(); frame = null; ready = false; pending = first; makeFrame(); }
     if (e.data?.type === 'sp-error') {
-      const id = (pending || first).split(':').pop();
-      now.classList.add('show');
+      if (!pending) { frame.remove(); frame = null; ready = false; return; } // nobody asked for music yet: tried again at the click
+      const id = pending.split(':').pop();
       now.innerHTML = `<p class="pf-sp-err">${esc(tr('Spotify player unavailable.'))} <a href="https://open.spotify.com/track/${esc(id)}" target="_blank" rel="noopener noreferrer">${esc(tr('Open in Spotify'))}</a></p>`;
-      frame = null;
+      frame = null; ready = false;
     }
   }, sig);
   return {
-    close,
-    play(id) { now.classList.add('show'); pending = uriOf(id); if (!frame) makeFrame(); else if (ready) send(pending); },
+    close, stop, prepare,
+    play(id) { now.classList.add('show'); again = false; pending = uriOf(id); if (!frame) makeFrame(); else if (ready) send(pending); },
     tell: (type) => post({ type }),
-    get open() { return !!frame; },
   };
 }

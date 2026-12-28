@@ -14,7 +14,7 @@ const canRefract = () => !!navigator.userAgentData?.brands?.some((b) => /Chromiu
 function mapUrl(w, h, radius, bevel) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   const img = ctx.createImageData(w, h);
   const d = img.data;
   const hx = w / 2; const hy = h / 2;

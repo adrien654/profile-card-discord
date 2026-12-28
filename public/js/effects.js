@@ -270,6 +270,15 @@ export function startMotion(root, wrap, mode, sig) {
   root.addEventListener('scroll', stale, { ...o, capture: true, passive: true });
   if ('ResizeObserver' in window) { const ro = new ResizeObserver(stale); ro.observe(wrap); ctrl.signal.addEventListener('abort', () => ro.disconnect()); }
   let shine = null;
+  // A card turned in 3D is a picture of itself seen at an angle: its text gets soft. In Chromium it is drawn
+  // twice as large and shown at half size (see .mo-hd), so the text stays as sharp as when the card is flat.
+  const hd = mode === 'tilt' && devicePixelRatio < 2 && 'ResizeObserver' in window && CSS.supports('zoom', '2') && !!navigator.userAgentData;
+  if (hd) {
+    wrap.classList.add('mo-hd');
+    const fit = () => { wrap.style.marginBottom = `${-parseFloat(getComputedStyle(wrap).height) / 2}px`; }; // takes back the extra height
+    const ro = new ResizeObserver(fit); fit(); ro.observe(wrap);
+    ctrl.signal.addEventListener('abort', () => { ro.disconnect(); wrap.classList.remove('mo-hd', 'on'); wrap.style.marginBottom = ''; });
+  }
   if (mode === 'tilt') {
     shine = document.createElement('div');
     shine.className = 'pf-shine';
@@ -286,7 +295,9 @@ export function startMotion(root, wrap, mode, sig) {
 
   const apply = () => {
     if (mode === 'tilt') {
-      wrap.style.transform = Math.abs(s.x) + Math.abs(s.y) < 0.002 ? '' : `perspective(1000px) rotateX(${(-s.y * 7).toFixed(2)}deg) rotateY(${(s.x * 9).toFixed(2)}deg)`;
+      const flat = Math.abs(s.x) + Math.abs(s.y) < 0.002; const turn = `rotateX(${(-s.y * 7).toFixed(2)}deg) rotateY(${(s.x * 9).toFixed(2)}deg)`;
+      if (hd) { wrap.classList.toggle('on', !flat); wrap.style.transform = flat ? '' : `translate(25%, 25%) perspective(500px) ${turn} scale(.5) translate(-50%, -50%)`; }
+      else wrap.style.transform = flat ? '' : `perspective(1000px) ${turn}`;
       light.style.transform = `translate(${(s.hx * 20).toFixed(2)}%, ${(s.hy * 20).toFixed(2)}%)`; // the reflection is moved, never repainted
     } else if (mode === 'parallax') {
       if (depth.bg) depth.bg.style.transform = `translate(${-s.x * 16}px, ${-s.y * 16}px) scale(1.08)`;
@@ -307,7 +318,7 @@ export function startMotion(root, wrap, mode, sig) {
     apply();
     raf = Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) + Math.abs(s.thx - s.hx) + Math.abs(s.thy - s.hy) > 0.002 ? requestAnimationFrame(tick) : 0;
     if (!raf) lastT = 0;
-    if (!raf && !s.tx && !s.ty) { s.x = 0; s.y = 0; wrap.style.transform = ''; }
+    if (!raf && !s.tx && !s.ty) { s.x = 0; s.y = 0; wrap.style.transform = ''; wrap.classList.remove('on'); }
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
@@ -320,8 +331,8 @@ export function startMotion(root, wrap, mode, sig) {
     } else if (mode === 'tilt') {
       s.thx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2 + 160)));
       s.thy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2 + 160)));
-      // Over the Spotify and GitHub lists the card lies flat (covers and text stay sharp) but the reflection keeps following the mouse.
-      const flat = e.target.closest?.('.pf-sp, .pf-spotify, .pf-gh');
+      // Without the sharper drawing, the card lies flat over the Spotify and GitHub lists so their small texts stay readable.
+      const flat = !hd && e.target.closest?.('.pf-sp, .pf-spotify, .pf-gh');
       s.tx = flat ? 0 : s.thx; s.ty = flat ? 0 : s.thy;
     } else if (mode === 'magnet') {
       const pad = 90;
@@ -349,7 +360,7 @@ export function startMotion(root, wrap, mode, sig) {
 function cursorImage(shape, color, emoji) {
   const c = document.createElement('canvas');
   c.width = c.height = 32;
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', { willReadFrequently: true }); // read back right away: kept out of the graphics card, which would freeze the page for 0.1 s
   const dark = 'rgba(0,0,0,.75)';
   let hot = [16, 16];
   if (shape === 'arrow') {
