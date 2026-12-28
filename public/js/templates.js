@@ -2,7 +2,7 @@
 // intro style, cursor): name, bio, links, media, music and blocks are kept.
 export const TEMPLATES = [
   {
-    id: 'obsidian', name: 'Obsidian', desc: 'Deep black, liquid glass and tilt on hover.',
+    id: 'obsidian', name: 'Obsidian', desc: 'Deep black, glass and tilt on hover.',
     card: { font: 'Inter', shape: 'rounded', avatarShape: 'circle', blurFx: 'liquid', accent: '#ffffff', text: '#f5f5f7', surface: '#101014', opacity: 0.3, linksStyle: 'icons', reveal: 'blur', motion: 'tilt' },
     bg: { type: 'gradient', preset: 'obsidian', dim: 0, blur: 0 },
     intro: { style: 'minimal', anim: 'blur', font: 'Inter', color: '#ffffff', blur: 14 },
@@ -58,42 +58,42 @@ export const TEMPLATES = [
     cursor: { shape: 'emoji', emoji: '🔥', fx: 'sparks', color: '#ff5d5d' },
   },
   {
-    id: 'crystal', name: 'Crystal', desc: 'Nearly transparent liquid glass over an aurora, light that follows the mouse.',
+    id: 'crystal', name: 'Crystal', desc: 'Nearly transparent glass over an aurora, light that follows the mouse.',
     card: { font: 'Sora', shape: 'rounded', avatarShape: 'circle', blurFx: 'liquid', accent: '#ffffff', text: '#ffffff', surface: '#ffffff', opacity: 0.12, linksStyle: 'icons', reveal: 'zoomout', motion: 'tilt' },
     bg: { type: 'gradient', preset: 'aurora', dim: 0, blur: 0 },
     intro: { style: 'minimal', anim: 'spin', font: 'Sora', color: '#ffffff', blur: 16 },
     cursor: { shape: 'ring', fx: 'spotlight', color: '#9ff5de' },
   },
   {
-    id: 'sakura', name: 'Sakura', desc: 'Powder pink, liquid glass, gentle breathing and bubbles.',
+    id: 'sakura', name: 'Sakura', desc: 'Powder pink, glass, gentle breathing and bubbles.',
     card: { font: 'Playfair Display', shape: 'rounded', avatarShape: 'circle', blurFx: 'liquid', accent: '#ffc2d9', text: '#fff5f9', surface: '#3a1028', opacity: 0.3, linksStyle: 'icons', reveal: 'pop', motion: 'breathe' },
     bg: { type: 'gradient', preset: 'sakura', dim: 0.1, blur: 0 },
     intro: { style: 'editorial', anim: 'wave', font: 'Playfair Display', color: '#fff5f9', blur: 10 },
     cursor: { shape: 'heart', fx: 'bubbles', color: '#ffc2d9' },
   },
   {
-    id: 'ocean', name: 'Ocean', desc: 'Deep blue, liquid glass, bouncing drop.',
+    id: 'ocean', name: 'Ocean', desc: 'Deep blue, glass, bouncing drop.',
     card: { font: 'Manrope', shape: 'rounded', avatarShape: 'squircle', blurFx: 'liquid', accent: '#7fd4ff', text: '#eef9ff', surface: '#03162e', opacity: 0.35, linksStyle: 'buttons', reveal: 'drop', motion: 'float' },
     bg: { type: 'gradient', preset: 'ocean', dim: 0.1, blur: 0 },
     intro: { style: 'medallion', anim: 'spin', font: 'Manrope', color: '#eef9ff', blur: 12 },
     cursor: { shape: 'dot', fx: 'comet', color: '#7fd4ff' },
   },
   {
-    id: 'aurora', name: 'Aurora', desc: 'Polar night, liquid glass and 3D flip.',
+    id: 'aurora', name: 'Aurora', desc: 'Polar night, glass and 3D flip.',
     card: { font: 'Sora', shape: 'rounded', avatarShape: 'circle', blurFx: 'liquid', accent: '#3ee6b8', text: '#eafff8', surface: '#06121f', opacity: 0.3, linksStyle: 'icons', reveal: 'flip', motion: 'tilt' },
     bg: { type: 'gradient', preset: 'aurora', dim: 0.15, blur: 0 },
     intro: { style: 'medallion', anim: 'scatter', font: 'Sora', color: '#eafff8', blur: 14 },
     cursor: { shape: 'glow', fx: 'comet', color: '#3ee6b8' },
   },
   {
-    id: 'lemon', name: 'Lemon', desc: 'Tangy yellow, liquid glass, confetti on click.',
+    id: 'lemon', name: 'Lemon', desc: 'Tangy yellow, glass, confetti on click.',
     card: { font: 'Poppins', shape: 'rounded', avatarShape: 'circle', blurFx: 'liquid', accent: '#e6f53d', text: '#fbffe0', surface: '#1a2100', opacity: 0.3, linksStyle: 'icons', reveal: 'pop', motion: 'breathe' },
     bg: { type: 'gradient', preset: 'lemon', dim: 0.1, blur: 0 },
     intro: { style: 'pixel', anim: 'wave', font: 'Poppins', color: '#e6f53d', blur: 8 },
     cursor: { shape: 'emoji', emoji: '🍋', fx: 'confetti', color: '#e6f53d' },
   },
   {
-    id: 'chrome', name: 'Chrome', desc: 'Light and metallic, liquid glass, parallax.',
+    id: 'chrome', name: 'Chrome', desc: 'Light and metallic, glass, parallax.',
     card: { font: 'Inter', shape: 'square', avatarShape: 'rounded', blurFx: 'liquid', accent: '#111318', text: '#0c0d10', surface: '#ffffff', opacity: 0.25, linksStyle: 'buttons', reveal: 'zoomout', motion: 'parallax' },
     bg: { type: 'gradient', preset: 'chrome', dim: 0, blur: 0 },
     intro: { style: 'minimal', anim: 'spin', font: 'Inter', color: '#0c0d10', blur: 10 },
@@ -156,7 +156,7 @@ export const TEMPLATES = [
     cursor: { shape: 'heart', fx: 'hearts', color: '#ffd1f0' },
   },
   {
-    id: 'glacier', name: 'Glacier', desc: 'Icy blue, liquid glass and snowflakes.',
+    id: 'glacier', name: 'Glacier', desc: 'Icy blue, glass and snowflakes.',
     card: { font: 'Outfit', shape: 'rounded', avatarShape: 'hexagon', blurFx: 'liquid', accent: '#c4f1ff', text: '#f2fcff', surface: '#0a1c2e', opacity: 0.3, linksStyle: 'icons', reveal: 'drop', motion: 'wobble' },
     bg: { type: 'gradient', preset: 'glacier', dim: 0.15, blur: 0 },
     intro: { style: 'minimal', anim: 'drop', font: 'Outfit', color: '#f2fcff', blur: 14 },

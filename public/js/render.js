@@ -320,7 +320,7 @@ export function mountProfile(host, payload, opts = {}) {
   cs.setProperty('--text', p.card.text);
   cs.setProperty('--muted', hexA(p.card.text, 0.68));
   cs.setProperty('--line', hexA(p.card.text, 0.14));
-  // Liquid glass stays see-through: the tint is kept lighter than on the other effects.
+  // Glass stays see-through: the tint is kept lighter than on the other effects.
   cs.setProperty('--surface', hexA(p.card.surface, p.card.blurFx === 'liquid' ? p.card.opacity * 0.6 : p.card.opacity));
   cs.setProperty('--glass-blur', p.card.glassBlur + 'px');
   cs.setProperty('--surface-solid', hexA(p.card.surface, Math.max(0.82, p.card.opacity)));

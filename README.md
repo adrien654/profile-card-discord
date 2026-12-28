@@ -94,7 +94,7 @@ A card started this way is only visible on your computer. To share it, put it on
 
 - **Identity**: picture, name, bio, badges, pronouns, location, local time, Discord-style status
 - **Frames**: 46 animated 3D picture frames, 22 card frames, 11 picture shapes, or your own frame image
-- **Card**: size, corners, spacing, fonts (25), colours, border, shadow, banner, liquid glass and other materials
+- **Card**: size, corners, spacing, fonts (25), colours, border, shadow, banner, glass and other materials
 - **Animations**: entrance, movement, name and bio effects, welcome screen, browser tab
 - **Effects**: moving border, reflections, ambience, particles (including any emoji), click and cursor effects
 - **Background**: gradients, image, video, patterns

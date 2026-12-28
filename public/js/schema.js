@@ -40,7 +40,7 @@ export const OPTIONS = {
   introExit: [['fade', 'Fade'], ['zoom', 'Fly through'], ['up', 'Curtain up'], ['split', 'Split open'], ['iris', 'Iris'], ['blur', 'Blurry dissolve']],
   reveal: [['none', 'None'], ['fade', 'Fade'], ['slide', 'Slide'], ['bounce', 'Bouncing zoom'], ['blur', 'Blur to sharp'], ['stagger', 'Cascade'], ['flip', '3D flip'], ['drop', 'Bouncing drop'], ['pop', 'Pop'], ['spin', 'Whirl'], ['zoomout', 'Zoom out'], ['swing', 'Swinging sign'], ['unfold', 'Unfold'], ['left', 'From the left'], ['right', 'From the right'], ['elastic', 'Elastic'], ['glitch', 'Glitch']],
   motion: [['none', 'Motionless'], ['tilt', '3D tilt'], ['float', 'Levitation'], ['sway', 'Sway'], ['parallax', 'Parallax'], ['magnet', 'Magnet'], ['breathe', 'Breathing'], ['tiltfloat', '3D tilt and levitation'], ['orbit', 'Orbit'], ['pendulum', 'Pendulum'], ['heartbeat', 'Heartbeat'], ['wobble', '3D floating']],
-  blurFx: [['liquid', 'Liquid glass'], ['none', 'None'], ['frosted', 'Frosted glass'], ['halo', 'Coloured halo'], ['vignette', 'Soft vignette'], ['backdrop', 'Blurred background, sharp card'], ['focus', 'Focus on hover']],
+  blurFx: [['liquid', 'Glass'], ['none', 'None'], ['frosted', 'Frosted glass'], ['halo', 'Coloured halo'], ['vignette', 'Soft vignette'], ['backdrop', 'Blurred background, sharp card'], ['focus', 'Focus on hover']],
   avatarShape: [['circle', 'Circle'], ['squircle', 'Very rounded'], ['rounded', 'Slightly rounded'], ['hexagon', 'Hexagon'], ['diamond', 'Diamond'], ['octagon', 'Octagon'], ['flower', 'Flower'], ['star', 'Star'], ['heart', 'Heart'], ['shield', 'Shield'], ['seal', 'Seal']],
   frame: [['none', 'None'], ['sakura', 'Sakura'], ['roses', 'Roses'], ['laurel', 'Golden laurels'], ['crown', 'Crown'], ['cat', 'Cat'], ['demon', 'Demon'], ['angel', 'Angel'], ['fire', 'Flames'], ['ice', 'Ice'], ['night', 'Moon and stars'], ['orbit', 'Planet'], ['hud', 'Futuristic'], ['headset', 'Gaming headset'], ['butterflies', 'Butterflies'], ['pixel', 'Pixel'], ['hearts', 'Hearts'], ['santa', 'Christmas'], ['pumpkin', 'Halloween'], ['bunny', 'Rabbit'], ['bubbles', 'Bubbles'], ['bolts', 'Lightning'], ['neon', 'Neon'], ['camera', 'Camera lens'], ['rainbow', 'Rainbow'], ['snowflakes', 'Snowflakes'], ['music', 'Music notes'], ['autumn', 'Autumn leaves'], ['confetti', 'Confetti'], ['fireflies', 'Fireflies'], ['comet', 'Comet'], ['ocean', 'Ocean'], ['lemon', 'Lemon'], ['candy', 'Candy'], ['lavender', 'Lavender'], ['royal', 'Royal'], ['crosshair', 'Crosshair'], ['coffee', 'Coffee'], ['forest', 'Forest'], ['film', 'Video'], ['gamepad', 'Video games'], ['gears', 'Gears'], ['dragon', 'Dragon'], ['wizard', 'Wizard'], ['fox', 'Fox'], ['bear', 'Bear'], ['ghosts', 'Ghosts']],
   frameFx: [['full', 'Strong'], ['soft', 'Soft'], ['none', 'None']],
@@ -112,7 +112,7 @@ export const GRADIENTS = {
   matrix: ['#000000', '#0bd16a'],
 };
 
-export const VERSION = '1.7.1'; // same as package.json (checked by the tests)
+export const VERSION = '1.7.2'; // same as package.json (checked by the tests)
 export const CARD_ITEMS = [['avatar', 'Avatar'], ['name', 'Name'], ['status', 'Status'], ['details', 'Pronouns, location and time'], ['badges', 'Badges'], ['discord', 'Discord badges'], ['bio', 'Bio'], ['activity', 'Discord activity'], ['links', 'Links'], ['player', 'Audio player'], ['spotify', 'Spotify'], ['github', 'GitHub'], ['views', 'Number of views']];
 
 // Spotify embed: only a content type and its 22-character ID are kept, never the pasted HTML.

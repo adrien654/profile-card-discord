@@ -56,7 +56,7 @@
 .fx-frosted .pf-card, .fx-halo .pf-card, .fx-vignette .pf-card { -webkit-backdrop-filter: blur(20px) saturate(1.35); backdrop-filter: blur(20px) saturate(1.35); }
 .fx-backdrop .pf-card { background: var(--surface-solid); }
 
-/* liquid glass: clear glass with a light blur, a specular rim and edge highlights.
+/* glass: clear glass with a light blur, a specular rim and edge highlights.
    Chromium also gets the edge refraction from liquid.js (inline backdrop-filter). */
 .fx-liquid .pf-card, .fx-liquid .pf-sec {
   background:

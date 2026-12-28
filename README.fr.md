@@ -92,7 +92,7 @@ Une carte lancée ainsi n’est visible que sur votre ordinateur. Pour la partag
 
 - **Identité** : photo, pseudo, bio, badges, pronoms, lieu, heure locale, statut façon Discord
 - **Cadres** : 46 cadres de photo animés en 3D, 22 cadres de carte, 11 formes de photo, ou votre propre image de cadre
-- **Carte** : taille, coins, espacements, polices (25), couleurs, bordure, ombre, bannière, verre liquide et autres matières
+- **Carte** : taille, coins, espacements, polices (25), couleurs, bordure, ombre, bannière, verre et autres matières
 - **Animations** : apparition, mouvement, pseudo, bio, écran d’accueil, onglet du navigateur
 - **Effets** : contour animé, reflets, ambiance, particules (y compris l’emoji de votre choix), clic et curseur
 - **Fond** : dégradés, image, vidéo, motifs

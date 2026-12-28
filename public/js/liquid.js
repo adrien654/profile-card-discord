@@ -1,4 +1,4 @@
-// Liquid glass for the profile card.
+// Glass effect of the profile card ("liquid" is its internal name, kept for the cards already saved).
 // Every browser gets the CSS part (light blur, saturation, specular rim: see .fx-liquid in profile.css).
 // Chromium browsers can also run an SVG filter on the backdrop: this adds the refraction that bends
 // the background near the edges, like a real piece of glass. The displacement map is drawn here for
